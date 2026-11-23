@@ -1,0 +1,24 @@
+import type { SuggestRequest, SuggestResponse } from "./ai";
+
+export async function requestSuggestions(body: SuggestRequest): Promise<SuggestResponse> {
+  try {
+    const response = await fetch("/api/suggest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = (await response.json()) as SuggestResponse;
+    if (typeof data === "object" && data !== null && "ok" in data) return data;
+    throw new Error("resposta inválida");
+  } catch {
+    return {
+      ok: false,
+      code: "network",
+      message: "Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.",
+    };
+  }
+}
+
+export function newRunId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}

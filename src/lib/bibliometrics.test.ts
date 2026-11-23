@@ -1,0 +1,310 @@
+import { describe, expect, it } from "vitest";
+import {
+  MAX_COMBINATION_CONCEPTS,
+  blankProject,
+  buildConceptSearch,
+  buildSearch,
+  combinationsTable,
+  conceptCombinations,
+  countConnectors,
+  hitCountKey,
+  matrixCombinations,
+  createSearch,
+  dedupe,
+  recordsFromRis,
+  toCsv,
+  yearSeries,
+  type BibliographicRecord,
+  type Project,
+} from "./bibliometrics";
+import { combinationsWorkbook } from "./combinations-xlsx";
+
+const record = (overrides: Partial<BibliographicRecord>): BibliographicRecord => ({
+  title: "Título",
+  authors: [],
+  year: "",
+  journal: "",
+  keywords: [],
+  doi: "",
+  ...overrides,
+});
+
+describe("createSearch", () => {
+  const project: Project = {
+    ...blankProject,
+    concepts: [
+      { id: "1", label: "IA", terms: "generative AI; LLM" },
+      { id: "2", label: "Educação", terms: "higher education\nuniversity" },
+    ],
+  };
+
+  it("une termos por OR, conceitos por AND e põe aspas em expressões", () => {
+    expect(createSearch(project, "scienceDirect")).toBe(
+      '("generative AI" OR LLM) AND ("higher education" OR university)',
+    );
+  });
+
+  it("aplica o prefixo de campo de cada base", () => {
+    expect(createSearch(project, "wos")).toMatch(/^TS=\(/);
+    expect(createSearch(project, "scopus")).toMatch(/^TITLE-ABS-KEY\(/);
+  });
+
+  it("devolve vazio quando não há termos", () => {
+    expect(createSearch(blankProject, "wos")).toBe("");
+  });
+
+  it("ignora conceitos desmarcados sem apagá-los do projeto", () => {
+    const withToggle: Project = {
+      ...project,
+      concepts: [project.concepts[0], { ...project.concepts[1], included: false }],
+    };
+    expect(createSearch(withToggle, "scienceDirect")).toBe('("generative AI" OR LLM)');
+    expect(withToggle.concepts).toHaveLength(2);
+  });
+});
+
+describe("limite de conectores da ScienceDirect", () => {
+  const concept = (id: string, terms: string[]) => ({ id, label: id, terms: terms.join("; ") });
+  // A consulta real que a ScienceDirect recusou: 6 + 5 + 7 termos = 17 conectores.
+  const failing: Project = {
+    ...blankProject,
+    concepts: [
+      concept("ia", ["generative artificial intelligence", "generative AI", "GenAI", "large language models", "LLMs", "AI language models"]),
+      concept("web", ["web based tool", "web application", "web platform", "online tool", "research support tool"]),
+      concept("biblio", ["bibliometrics", "bibliometric analysis", "quantitative bibliometrics", "bibliometric indicators", "science mapping", "citation analysis", "publication metrics"]),
+    ],
+  };
+
+  it("mantém a consulta dentro de 8 conectores e informa o que ficou de fora", () => {
+    const { query, omitted, limit } = buildSearch(failing, "scienceDirect");
+    expect(limit).toBe(8);
+    expect(countConnectors(query)).toBeLessThanOrEqual(8);
+    expect(countConnectors(query)).toBe(8);
+    expect(omitted).toHaveLength(18 - 9);
+    expect(omitted).toContain("publication metrics");
+  });
+
+  it("reparte o orçamento entre os conceitos e preserva a ordem dos termos", () => {
+    const { query } = buildSearch(failing, "scienceDirect");
+    expect(query).toBe(
+      '("generative artificial intelligence" OR "generative AI" OR GenAI) AND ("web based tool" OR "web application" OR "web platform") AND (bibliometrics OR "bibliometric analysis" OR "quantitative bibliometrics")',
+    );
+  });
+
+  it("não altera consultas que já cabem no limite nem as de outras bases", () => {
+    const small: Project = { ...blankProject, concepts: [concept("a", ["x", "y"]), concept("b", ["z"])] };
+    expect(buildSearch(small, "scienceDirect").omitted).toEqual([]);
+    expect(buildSearch(small, "scienceDirect").query).toBe("(x OR y) AND (z)");
+    expect(countConnectors(createSearch(failing, "wos"))).toBe(17);
+    expect(createSearch(failing, "scopus")).toMatch(/publication metrics/);
+  });
+
+  it("não conta AND/OR dentro de frases entre aspas", () => {
+    expect(countConnectors('("research and development" OR R) AND (x)')).toBe(2);
+  });
+});
+
+describe("teste de combinações", () => {
+  const project: Project = {
+    ...blankProject,
+    concepts: [
+      { id: "a", label: "IA generativa", terms: "generative AI; LLM" },
+      { id: "b", label: "Busca", terms: "search strategy", included: false },
+      { id: "c", label: "Estratégia", terms: "search string" },
+      { id: "d", label: "Bibliometria", terms: "bibliometric analysis" },
+    ],
+  };
+
+  it("lista cada conceito, depois pares e por último todos, com o número da etapa de busca", () => {
+    expect(conceptCombinations(project).map((item) => item.code)).toEqual([
+      "C1",
+      "C3",
+      "C4",
+      "C1 + C3",
+      "C1 + C4",
+      "C3 + C4",
+      "C1 + C3 + C4",
+    ]);
+  });
+
+  it("a última combinação gera a mesma consulta final dos cartões", () => {
+    const last = conceptCombinations(project).at(-1)!;
+    expect(buildConceptSearch(last.concepts, "scopus").query).toBe(createSearch(project, "scopus"));
+  });
+
+  it("não gera combinações acima do limite de conceitos", () => {
+    const many: Project = {
+      ...blankProject,
+      concepts: Array.from({ length: MAX_COMBINATION_CONCEPTS + 1 }, (_, index) => ({
+        id: String(index),
+        label: String(index),
+        terms: `t${index}`,
+      })),
+    };
+    expect(conceptCombinations(many)).toEqual([]);
+    const [only] = matrixCombinations(many);
+    expect(matrixCombinations(many)).toHaveLength(1);
+    expect(buildConceptSearch(only.concepts, "wos").query).toBe(createSearch(many, "wos"));
+  });
+
+  const annotated = (): Project => {
+    const query = buildConceptSearch([project.concepts[0]], "wos").query;
+    return { ...project, hitCounts: { [hitCountKey("wos", query)]: 1234 } };
+  };
+
+  it("monta a tabela de exportação com resultados anotados e consultas por base", () => {
+    const table = combinationsTable(annotated(), ["wos", "scopus"]);
+    expect(table.sources).toEqual(["Web of Science", "Scopus"]);
+    expect(table.rows).toHaveLength(7);
+    expect(table.rows[0]).toEqual({
+      code: "C1",
+      names: "IA generativa",
+      isFinal: false,
+      counts: [1234, null],
+      queries: ['TS=(("generative AI" OR LLM))', 'TITLE-ABS-KEY(("generative AI" OR LLM))'],
+    });
+    expect(table.rows.at(-1)?.isFinal).toBe(true);
+  });
+
+  it("gera a planilha com cabeçalho, números formatados e a consulta final destacada", () => {
+    const [results, queries] = combinationsWorkbook(
+      combinationsTable(annotated(), ["wos", "scopus"]),
+      "Meu TCC",
+      new Date(2026, 10, 8),
+    );
+    const subtitle = results.data[1][0] as { value: string };
+    expect(subtitle.value).toBe("Projeto: Meu TCC · Exportado em 08/11/2026");
+
+    const head = results.data[3].map((cell) => (cell as { value: string }).value);
+    expect(head).toEqual(["Combinação", "Conceitos", "Web of Science", "Scopus"]);
+
+    const [, , wos, scopus] = results.data[4] as { value: unknown; format?: string }[];
+    expect(wos).toMatchObject({ value: 1234, type: Number, format: "#,##0" });
+    expect(scopus.value).toBe("—");
+
+    const final = results.data[10] as { value: string; backgroundColor?: string }[];
+    expect(final[0].value).toBe("C1 + C3 + C4 (final)");
+    expect(final[0].backgroundColor).toBeDefined();
+
+    // Uma linha por combinação e base, com a célula da combinação mesclada entre as bases.
+    expect(queries.data).toHaveLength(4 + 7 * 2);
+    expect(queries.data[4][0]).toMatchObject({ value: "C1", rowSpan: 2 });
+    expect(queries.data[5][0]).toBeNull();
+  });
+});
+
+describe("dedupe", () => {
+  it("usa o DOI quando existe, ignorando maiúsculas", () => {
+    const result = dedupe([
+      record({ title: "A", doi: "10.1/ABC" }),
+      record({ title: "A (outra grafia)", doi: "10.1/abc" }),
+    ]);
+    expect(result).toHaveLength(1);
+  });
+
+  it("sem DOI, compara título normalizado, ano e primeiro autor", () => {
+    const result = dedupe([
+      record({ title: "Modelos de Linguagem!", year: "2024", authors: ["Silva"] }),
+      record({ title: "modelos de linguagem", year: "2024", authors: ["silva"] }),
+      record({ title: "modelos de linguagem", year: "2025", authors: ["silva"] }),
+    ]);
+    expect(result).toHaveLength(2);
+  });
+});
+
+describe("yearSeries", () => {
+  it("ordena cronologicamente e preenche anos sem registros com zero", () => {
+    const series = yearSeries([record({ year: "2025" }), record({ year: "2023" }), record({ year: "2023" })]);
+    expect(series).toEqual([
+      ["2023", 2],
+      ["2024", 0],
+      ["2025", 1],
+    ]);
+  });
+});
+
+describe("recordsFromRis", () => {
+  it("lê o RIS da Web of Science, incluindo título quebrado em várias linhas", () => {
+    const ris = [
+      "\uFEFFTY  - JOUR",
+      "AU  - Lima, Ana",
+      "AU  - Costa, Bruno",
+      "TI  - Generative AI for search strategies in",
+      "   systematic reviews",
+      "T2  - JOURNAL OF INFORMATION SCIENCE",
+      "PY  - 2024",
+      "KW  - large language models; search strategy",
+      "DO  - 10.1177/ABC",
+      "ER  -",
+      "",
+    ].join("\r\n");
+    const [first] = recordsFromRis(ris, "savedrecs.ris");
+    expect(first).toEqual({
+      title: "Generative AI for search strategies in systematic reviews",
+      authors: ["Lima, Ana", "Costa, Bruno"],
+      year: "2024",
+      journal: "JOURNAL OF INFORMATION SCIENCE",
+      keywords: ["large language models", "search strategy"],
+      doi: "10.1177/ABC",
+    });
+  });
+
+  it("lê o RIS do Scopus, com uma palavra-chave por linha e DOI só no link", () => {
+    const ris = [
+      "TY  - JOUR",
+      "AU  - Silva, C.",
+      "T1  - Bibliometric analysis with LLMs",
+      "PY  - 2023",
+      "JO  - Scientometrics",
+      "KW  - Bibliometrics",
+      "KW  - ChatGPT",
+      "UR  - https://doi.org/10.1007/xyz",
+      "ER  - ",
+      "",
+      "TY  - JOUR",
+      "AU  - Sem Título, D.",
+      "PY  - 2022",
+      "ER  - ",
+    ].join("\n");
+    const records = recordsFromRis(ris, "scopus.ris");
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({
+      title: "Bibliometric analysis with LLMs",
+      journal: "Scientometrics",
+      keywords: ["Bibliometrics", "ChatGPT"],
+      doi: "10.1007/xyz",
+    });
+  });
+
+  it("lê o RIS da ScienceDirect, que traz a data completa e o DOI com prefixo", () => {
+    const ris = [
+      "TY  - JOUR",
+      "T1  - Query formulation with generative models",
+      "JO  - Information Processing & Management",
+      "DA  - 2025/03/01/",
+      "AU  - Souza, E.",
+      "DO  - https://doi.org/10.1016/j.ipm.2025.1",
+      "ER  - ",
+    ].join("\n");
+    const [first] = recordsFromRis(ris, "sciencedirect.ris");
+    expect(first).toMatchObject({ year: "2025", doi: "10.1016/j.ipm.2025.1" });
+  });
+
+  it("falha com mensagem clara quando o arquivo não é RIS", () => {
+    expect(() => recordsFromRis("Title,Authors\nA,B", "x.ris")).toThrow(/formato RIS/);
+  });
+
+  it("deduplica o mesmo artigo vindo de bases diferentes pelo DOI", () => {
+    const wos = "TY  - JOUR\nTI  - A\nDO  - 10.1/X\nER  -\n";
+    const scopus = "TY  - JOUR\nTI  - A (Scopus)\nUR  - https://doi.org/10.1/x\nER  - \n";
+    const records = [...recordsFromRis(wos, "a.ris"), ...recordsFromRis(scopus, "b.ris")];
+    expect(dedupe(records)).toHaveLength(1);
+  });
+});
+
+describe("toCsv", () => {
+  it("protege células que o Excel interpretaria como fórmula", () => {
+    const csv = toCsv([record({ title: "=HYPERLINK(1)" })]);
+    expect(csv).toContain("\"'=HYPERLINK(1)\"");
+  });
+});
