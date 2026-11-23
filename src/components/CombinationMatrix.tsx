@@ -14,7 +14,7 @@ import {
 } from "@/lib/bibliometrics";
 import { downloadCombinationsXlsx } from "@/lib/combinations-xlsx";
 import { CheckIcon, ChevronDownIcon, CopyIcon, DownloadIcon } from "./icons";
-import { Callout, Card, Help } from "./ui";
+import { Callout, Help, Section } from "./ui";
 
 type Props = {
   project: Project;
@@ -26,7 +26,7 @@ export function CombinationMatrix({ project, sourceIds, onCount }: Props) {
   const [copied, setCopied] = useState("");
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
-  // Linhas abertas ou fechadas pelo usuário. Sem escolha, só a consulta final fica aberta.
+  // Linhas abertas ou fechadas pelo usuário. Todas começam fechadas.
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const selected = sources.filter((source) => sourceIds.includes(source.id));
   const combinations = matrixCombinations(project);
@@ -56,24 +56,7 @@ export function CombinationMatrix({ project, sourceIds, onCount }: Props) {
   }
 
   return (
-    <Card
-      id="combinations-heading"
-      title="Consultas"
-      description="Copie cada consulta, cole na base e anote o total de resultados. A última linha é a consulta final."
-      actions={
-        combinations.length > 0 ? (
-          <button
-            className="btn btn-secondary btn-sm"
-            type="button"
-            onClick={download}
-            disabled={downloading}
-          >
-            <DownloadIcon />
-            {downloading ? "Gerando…" : "Baixar tabela (Excel)"}
-          </button>
-        ) : undefined
-      }
-    >
+    <Section id="combinations-heading" title="Consultas">
       {activeCount > MAX_COMBINATION_CONCEPTS && (
         <Callout tone="warning" role="note">
           Com {activeCount} conceitos, só a consulta final é mostrada. Use até{" "}
@@ -109,21 +92,20 @@ export function CombinationMatrix({ project, sourceIds, onCount }: Props) {
                     source,
                     ...buildConceptSearch(combination.concepts, source.id),
                   }));
-                  const isOpen = expanded[combination.key] ?? isFinal;
+                  const isOpen = expanded[combination.key] ?? false;
                   const detailsId = `queries-${combination.key}`;
-                  const rowClass = isFinal ? "is-final" : undefined;
                   return (
                     <Fragment key={combination.key}>
-                      <tr className={rowClass}>
+                      <tr className={isFinal ? "is-final" : undefined}>
                         <th scope="row">
                           <div className="combo-head">
                             <span className="combo-code">{combination.code}</span>
-                            {isFinal && <span className="badge badge-accent">consulta final</span>}
+                            {isFinal && <span className="badge">final</span>}
                           </div>
                           <span className="combo-names">
                             {combination.concepts
                               .map((concept) => concept.label.trim() || "Sem nome")
-                              .join(" AND ")}
+                              .join(" · ")}
                           </span>
                           <button
                             type="button"
@@ -140,46 +122,30 @@ export function CombinationMatrix({ project, sourceIds, onCount }: Props) {
                         </th>
                         {queries.map(({ source, query }) => {
                           const key = hitCountKey(source.id, query);
-                          const copyId = `${combination.key}|${source.id}`;
-                          const done = copied === copyId;
                           return (
                             <td key={source.id}>
-                              <div className="combo-cell">
-                                <button
-                                  type="button"
-                                  className={`btn btn-secondary btn-sm icon-btn${done ? " is-done" : ""}`}
-                                  onClick={() => copy(copyId, query)}
-                                  aria-label={`Copiar consulta ${combination.code} para ${source.label}`}
-                                  title="Copiar consulta"
-                                >
-                                  {done ? <CheckIcon /> : <CopyIcon />}
-                                </button>
-                                <input
-                                  className="input count-input"
-                                  type="text"
-                                  inputMode="numeric"
-                                  autoComplete="off"
-                                  placeholder="nº"
-                                  value={project.hitCounts[key] ?? ""}
-                                  onChange={(event) => {
-                                    // As bases mostram "1,234" ou "1.234": guarda só os dígitos.
-                                    const digits = event.target.value
-                                      .replace(/\D/g, "")
-                                      .slice(0, 12);
-                                    onCount(key, digits ? Number(digits) : null);
-                                  }}
-                                  aria-label={`Resultados de ${combination.code} na ${source.label}`}
-                                />
-                              </div>
+                              <input
+                                className="input count-input"
+                                type="text"
+                                inputMode="numeric"
+                                autoComplete="off"
+                                placeholder="nº"
+                                value={project.hitCounts[key] ?? ""}
+                                onChange={(event) => {
+                                  // As bases mostram "1,234" ou "1.234": guarda só os dígitos.
+                                  const digits = event.target.value
+                                    .replace(/\D/g, "")
+                                    .slice(0, 12);
+                                  onCount(key, digits ? Number(digits) : null);
+                                }}
+                                aria-label={`Resultados de ${combination.code} na ${source.label}`}
+                              />
                             </td>
                           );
                         })}
                       </tr>
                       {isOpen && (
-                        <tr
-                          className={`combo-details${isFinal ? " is-final" : ""}`}
-                          id={detailsId}
-                        >
+                        <tr className={`combo-details${isFinal ? " is-final" : ""}`} id={detailsId}>
                           <td colSpan={selected.length + 1}>
                             <div className="combo-queries">
                               {queries.map(({ source, query, omitted }) => {
@@ -225,48 +191,43 @@ export function CombinationMatrix({ project, sourceIds, onCount }: Props) {
             </table>
           </div>
 
-          <div aria-live="polite">
-            {error && (
-              <Callout tone="danger" role="alert">
-                {error}
-              </Callout>
-            )}
+          {error && (
+            <Callout tone="danger" role="alert">
+              {error}
+            </Callout>
+          )}
+
+          <div className="export-actions">
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={download}
+              disabled={downloading}
+            >
+              <DownloadIcon />
+              {downloading ? "Gerando…" : "Baixar Excel"}
+            </button>
           </div>
-
-          <p className="note">Use os mesmos filtros em todas as buscas.</p>
-
-          <Help summary="Como exportar os registros em RIS">
-            <ul>
-              {selected.map((source) => (
-                <li key={source.id}>
-                  <b>{source.label}:</b> {source.exportHint}
-                </li>
-              ))}
-            </ul>
-          </Help>
 
           <Help summary="Deu erro ou nenhum resultado?">
             <ul>
               <li>
-                <b>Use o botão copiar.</b> Selecionar o texto na tela pode levar junto outros textos, e
-                a base recusa a busca.
+                <b>Use o botão copiar.</b> Selecionar o texto na tela pode levar junto outros textos.
               </li>
               <li>
                 <b>Cole na busca avançada</b>, onde <code>TS=</code> e <code>TITLE-ABS-KEY</code>{" "}
                 funcionam.
               </li>
               <li>
-                <b>Erro de sintaxe:</b> confira parênteses e aspas. Cole um conceito de cada vez para
-                achar o problema.
+                <b>Erro de sintaxe:</b> confira parênteses e aspas.
               </li>
               <li>
-                <b>Nenhum resultado:</b> a consulta ficou estreita (AND). Na etapa Busca, desmarque o
-                conceito menos essencial.
+                <b>Nenhum resultado:</b> desmarque um conceito na etapa Busca.
               </li>
             </ul>
           </Help>
         </>
       )}
-    </Card>
+    </Section>
   );
 }

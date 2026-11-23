@@ -10,7 +10,7 @@ type CalloutProps = {
   children: ReactNode;
 };
 
-// Aviso em linha. O tom define cor e ícone; o texto continua sendo a fonte da informação.
+// Só para erro/sucesso reais no caminho principal; avisos longos vão em Help.
 export function Callout({ tone = "info", title, role, children }: CalloutProps) {
   const Icon = tone === "success" ? CheckIcon : tone === "info" ? InfoIcon : AlertIcon;
   return (
@@ -24,7 +24,6 @@ export function Callout({ tone = "info", title, role, children }: CalloutProps) 
   );
 }
 
-// Explicação que fica recolhida: quem já sabe não vê, quem tem dúvida abre com um clique.
 export function Help({ summary, children }: { summary: string; children: ReactNode }) {
   return (
     <details className="help">
@@ -37,7 +36,7 @@ export function Help({ summary, children }: { summary: string; children: ReactNo
   );
 }
 
-type CardProps = {
+type SectionProps = {
   id: string;
   title?: string;
   description?: ReactNode;
@@ -46,22 +45,23 @@ type CardProps = {
   children: ReactNode;
 };
 
-export function Card({ id, title, description, actions, className, children }: CardProps) {
+// Agrupa conteúdo com tipografia, sem caixa/borda de card.
+export function Section({ id, title, description, actions, className, children }: SectionProps) {
   return (
     <section
-      className={`card${className ? ` ${className}` : ""}`}
+      className={`section${className ? ` ${className}` : ""}`}
       aria-labelledby={title ? id : undefined}
     >
       {(title || actions) && (
-        <div className="card-head">
-          <div className="card-head-text">
+        <div className="section-head">
+          <div className="section-head-text">
             {title && <h2 id={id}>{title}</h2>}
-            {description && <p className="card-desc">{description}</p>}
+            {description && <p className="section-desc">{description}</p>}
           </div>
-          {actions && <div className="card-actions">{actions}</div>}
+          {actions && <div className="section-actions">{actions}</div>}
         </div>
       )}
-      <div className="card-body">{children}</div>
+      <div className="section-body">{children}</div>
     </section>
   );
 }
@@ -76,25 +76,10 @@ export function Stat({ value, label, hint }: { value: number; label: string; hin
   );
 }
 
-// Caixa de marcação desenhada; o input real fica escondido ao lado, dentro do mesmo <label>.
 export function CheckBox() {
   return (
     <span className="checkbox" aria-hidden="true">
       <CheckIcon />
     </span>
-  );
-}
-
-type SwitchProps = { checked: boolean; onChange: () => void; label: string };
-
-export function Switch({ checked, onChange, label }: SwitchProps) {
-  return (
-    <label className="switch">
-      <input type="checkbox" role="switch" checked={checked} onChange={onChange} />
-      <span className="switch-track" aria-hidden="true">
-        <span className="switch-thumb" />
-      </span>
-      <span>{label}</span>
-    </label>
   );
 }

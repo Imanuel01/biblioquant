@@ -59,49 +59,43 @@ export function AiAssistant({ question, onRun, onAdd }: Props) {
   const pending = items.map((_, index) => index).filter((index) => !added.includes(index));
 
   return (
-    <section className="ai-panel" aria-labelledby="ai-heading">
-      <div className="ai-head">
-        <span className="ai-icon" aria-hidden="true">
-          <SparklesIcon />
-        </span>
-        <div className="ai-head-text">
-          <h2 id="ai-heading">Sugerir conceitos com IA</h2>
-          <p className="card-desc">
-            {ready
-              ? "Gera conceitos e termos a partir da sua pergunta."
-              : `Escreva a pergunta na etapa 1 (mínimo ${QUESTION_MIN} caracteres).`}
-          </p>
+    <section className="ai-row" aria-labelledby="ai-heading">
+      <div className="ai-toolbar">
+        <div className="ai-toolbar-text">
+          <h2 id="ai-heading">
+            <SparklesIcon /> Sugerir com IA
+          </h2>
+          {!ready && (
+            <p className="field-hint">Escreva a pergunta na etapa Projeto (mín. {QUESTION_MIN} caracteres).</p>
+          )}
         </div>
         <button
           type="button"
-          className="btn btn-primary btn-sm"
+          className="btn btn-secondary btn-sm"
           onClick={generate}
           disabled={!ready || status === "loading"}
         >
-          {status === "loading"
-            ? "Gerando…"
-            : items.length > 0
-              ? "Gerar de novo"
-              : "Sugerir conceitos"}
+          {status === "loading" ? "Gerando…" : items.length > 0 ? "Gerar de novo" : "Sugerir"}
         </button>
       </div>
 
       {error && (
-        <div aria-live="polite">
-          <Callout tone="danger" role="alert">
-            {error}
-          </Callout>
-        </div>
+        <Callout tone="danger" role="alert">
+          {error}
+        </Callout>
       )}
 
       {items.length > 0 && (
-        <div className="ai-results">
+        <div className="ai-suggestions" aria-label="Sugestões da IA">
           <div className="ai-results-head">
-            <strong>Sugestões</strong>
-            <span className="badge">{model}</span>
+            <div className="ai-results-title">
+              <strong>Sugestões da IA</strong>
+              <span className="badge">{model}</span>
+            </div>
+            <p className="field-hint">Revise e adicione só o que fizer sentido. Nada entra no projeto sem o seu clique.</p>
             <div className="ai-results-actions">
               {pending.length > 1 && (
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => add(pending)}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => add(pending)}>
                   <PlusIcon /> Adicionar todos
                 </button>
               )}
@@ -110,21 +104,22 @@ export function AiAssistant({ question, onRun, onAdd }: Props) {
               </button>
             </div>
           </div>
-          <p className="note">Revise antes de usar: a IA pode errar ou omitir termos.</p>
-          <ul className="ai-cards">
+          <ul className="ai-list">
             {items.map((item, index) => {
               const isAdded = added.includes(index);
               return (
-                <li className="ai-card" key={`${item.label}-${index}`}>
-                  <h3>{item.label}</h3>
-                  {item.note && <p className="ai-note">{item.note}</p>}
-                  <ul className="chips" aria-label={`Termos sugeridos para ${item.label}`}>
-                    {item.terms.map((term) => (
-                      <li className="chip" key={term}>
-                        {term}
-                      </li>
-                    ))}
-                  </ul>
+                <li className="ai-item" key={`${item.label}-${index}`}>
+                  <div className="ai-item-main">
+                    <h3>{item.label}</h3>
+                    {item.note && <p className="ai-note">{item.note}</p>}
+                    <ul className="chips" aria-label={`Termos sugeridos para ${item.label}`}>
+                      {item.terms.map((term) => (
+                        <li className="chip" key={term}>
+                          {term}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                   <button
                     type="button"
                     className={`btn btn-secondary btn-sm${isAdded ? " is-done" : ""}`}

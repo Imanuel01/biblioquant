@@ -78,10 +78,7 @@ export const blankProject: Project = {
   title: "",
   question: "",
   sources: ["wos", "scopus", "scienceDirect"],
-  concepts: [
-    { id: "concept-1", label: "", terms: "" },
-    { id: "concept-2", label: "", terms: "" },
-  ],
+  concepts: [{ id: "concept-1", label: "", terms: "" }],
   searchesConfirmed: false,
   records: [],
   importedFiles: [],
@@ -211,11 +208,9 @@ export function conceptTerms(concept: Concept): string[] {
     .filter(Boolean);
 }
 
-// Conceitos desmarcados (included === false) ficam no projeto, mas fora da consulta.
+// Conceitos com pelo menos um termo entram na consulta.
 export function activeConcepts(project: Project) {
-  return project.concepts.filter(
-    (concept) => concept.included !== false && conceptTerms(concept).length > 0,
-  );
+  return project.concepts.filter((concept) => conceptTerms(concept).length > 0);
 }
 
 // Limite de conectores booleanos (AND/OR/NOT) por campo, informado pela própria base. Na

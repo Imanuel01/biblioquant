@@ -22,7 +22,7 @@ import { CombinationMatrix } from "@/components/CombinationMatrix";
 import { ConceptTermSuggest } from "@/components/ConceptTermSuggest";
 import { Sidebar } from "@/components/Sidebar";
 import { BarList, YearChart } from "@/components/charts";
-import { Callout, Card, CheckBox, Help, Stat, Switch } from "@/components/ui";
+import { Callout, CheckBox, Help, Section, Stat } from "@/components/ui";
 import type { AiRun, SuggestedConcept } from "@/lib/ai";
 import {
   BibliographicRecord,
@@ -40,12 +40,14 @@ import {
   yearSeries,
 } from "@/lib/bibliometrics";
 
+const LIBRARY_KEY = "biblioquant-projects-v1";
+
 const subscribeNoop = () => () => {};
 const getServerSaved = (): string | undefined => undefined;
 
 function readSaved() {
   try {
-    return localStorage.getItem(STORAGE_KEY) ?? "";
+    return localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LIBRARY_KEY) ?? "";
   } catch {
     return "";
   }
@@ -57,15 +59,28 @@ function parseSaved(saved: string | undefined): Restored {
   const blank = { project: blankProject, step: 0, furthest: 0, error: "" };
   if (!saved) return blank;
   try {
-    const parsed = JSON.parse(saved) as { project?: Project; step?: number; furthest?: number };
-    if (!parsed.project) return blank;
+    const parsed = JSON.parse(saved) as {
+      project?: Project;
+      step?: number;
+      furthest?: number;
+      activeId?: string;
+      items?: { id: string; project: Project; step?: number; furthest?: number }[];
+    };
     const clamp = (value: unknown) =>
       typeof value === "number" ? Math.min(LAST_STEP, Math.max(0, Math.trunc(value))) : 0;
-    const step = clamp(parsed.step);
+
+    // Compatível com o formato antigo de um único projeto e com a biblioteca multi-projeto.
+    const fromLibrary =
+      Array.isArray(parsed.items) && parsed.items.length > 0
+        ? (parsed.items.find((item) => item.id === parsed.activeId) ?? parsed.items[0])
+        : null;
+    const project = fromLibrary?.project ?? parsed.project;
+    if (!project) return blank;
+    const step = clamp(fromLibrary?.step ?? parsed.step);
     return {
-      project: { ...blankProject, ...parsed.project },
+      project: { ...blankProject, ...project },
       step,
-      furthest: Math.max(step, clamp(parsed.furthest)),
+      furthest: Math.max(step, clamp(fromLibrary?.furthest ?? parsed.furthest)),
       error: "",
     };
   } catch {
@@ -74,31 +89,11 @@ function parseSaved(saved: string | undefined): Restored {
 }
 
 const steps = [
-  {
-    label: "Projeto",
-    title: "Dados do projeto",
-    lead: "Nome, pergunta de pesquisa e bases.",
-  },
-  {
-    label: "Busca",
-    title: "Estratégia de busca",
-    lead: "Defina os conceitos e seus termos, de preferência também em inglês.",
-  },
-  {
-    label: "Bases",
-    title: "Pesquisa nas bases",
-    lead: "Cole as consultas nas bases, anote os resultados e exporte em RIS.",
-  },
-  {
-    label: "Importação",
-    title: "Importação",
-    lead: "Envie os arquivos .ris. Eles são lidos no seu navegador.",
-  },
-  {
-    label: "Resultados",
-    title: "Resultados",
-    lead: "Indicadores dos registros importados, sem duplicatas.",
-  },
+  { label: "Projeto", title: "Projeto" },
+  { label: "Busca", title: "Busca" },
+  { label: "Bases", title: "Bases" },
+  { label: "Importação", title: "Importação" },
+  { label: "Resultados", title: "Resultados" },
 ];
 const LAST_STEP = steps.length - 1;
 
@@ -138,6 +133,7 @@ function Guide({ saved }: { saved: string | undefined }) {
     if (!canPersist) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ project, step, furthest }));
+      localStorage.removeItem(LIBRARY_KEY);
     } catch {
       queueMicrotask(() =>
         setError("Não foi possível salvar. O armazenamento local pode estar cheio."),
@@ -220,7 +216,7 @@ function Guide({ saved }: { saved: string | undefined }) {
         return false;
       }
       if (activeConcepts(project).length === 0) {
-        setError("Deixe pelo menos um conceito marcado em “Usar na consulta”.");
+        setError("Preencha os termos de pelo menos um conceito.");
         return false;
       }
     }
@@ -261,6 +257,30 @@ function Guide({ saved }: { saved: string | undefined }) {
     goTo(index);
   }
 
+  function newProject() {
+    const hasWork =
+      project.title.trim() ||
+      project.question.trim() ||
+      project.concepts.some((concept) => concept.label.trim() || concept.terms.trim()) ||
+      project.records.length > 0 ||
+      Object.keys(project.hitCounts).length > 0 ||
+      furthest > 0;
+    if (
+      hasWork &&
+      !window.confirm("Começar um novo projeto? O progresso atual neste navegador será apagado.")
+    ) {
+      return;
+    }
+    setProject({
+      ...blankProject,
+      concepts: [{ id: `concept-${Date.now()}`, label: "", terms: "" }],
+    });
+    setStep(0);
+    setFurthest(0);
+    setError("");
+    setNotice("");
+  }
+
   function toggleSource(id: SourceId) {
     setProject((existing) => ({
       ...existing,
@@ -276,15 +296,6 @@ function Guide({ saved }: { saved: string | undefined }) {
     setProject((existing) => ({
       ...existing,
       concepts: [...existing.concepts, { id, label: "", terms: "" }],
-    }));
-  }
-
-  function toggleConcept(id: string) {
-    setProject((existing) => ({
-      ...existing,
-      concepts: existing.concepts.map((concept) =>
-        concept.id === id ? { ...concept, included: concept.included === false } : concept,
-      ),
     }));
   }
 
@@ -380,197 +391,196 @@ function Guide({ saved }: { saved: string | undefined }) {
         Ir para o conteúdo
       </a>
 
-      <Sidebar steps={steps} step={step} furthest={furthest} onSelect={selectStep} />
+      <Sidebar
+        steps={steps}
+        step={step}
+        furthest={furthest}
+        onSelect={selectStep}
+        onNewProject={newProject}
+      />
 
       <div className="main">
         <div className="main-scroll" ref={scrollerRef}>
           <main id="conteudo" className="container">
             <header className="page-head">
-              <p className="eyebrow">
-                Etapa {step + 1} de {steps.length}
-              </p>
               <h1 ref={headingRef} tabIndex={-1}>
                 {current.title}
               </h1>
-              <p className="lead">{current.lead}</p>
             </header>
 
             <div className="step-body" key={step}>
               {step === 0 && (
-                <>
-                  <Card id="project-info-heading">
-                    <div className="field">
-                      <label htmlFor="project-title">Nome do projeto</label>
-                      <input
-                        id="project-title"
-                        className="input"
-                        value={project.title}
-                        onChange={(event) => updateProject("title", event.target.value)}
-                        placeholder="Ex.: Inteligência artificial na educação"
-                      />
+                <div className="stack">
+                  <div className="field">
+                    <label htmlFor="project-title">Nome</label>
+                    <input
+                      id="project-title"
+                      className="input"
+                      value={project.title}
+                      onChange={(event) => updateProject("title", event.target.value)}
+                      placeholder="Ex.: Inteligência artificial na educação"
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="research-question">Pergunta de pesquisa</label>
+                    <textarea
+                      id="research-question"
+                      className="input textarea"
+                      rows={3}
+                      value={project.question}
+                      onChange={(event) => updateProject("question", event.target.value)}
+                      placeholder="Ex.: Como a inteligência artificial generativa tem sido usada no ensino superior?"
+                    />
+                  </div>
+                  <fieldset className="field">
+                    <legend>Bases</legend>
+                    <div className="chip-toggles">
+                      {sources.map((source) => {
+                        const checked = project.sources.includes(source.id);
+                        return (
+                          <label className={`chip-toggle${checked ? " is-checked" : ""}`} key={source.id}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleSource(source.id)}
+                            />
+                            <CheckBox />
+                            {source.label}
+                          </label>
+                        );
+                      })}
                     </div>
-                    <div className="field">
-                      <label htmlFor="research-question">Pergunta de pesquisa</label>
-                      <textarea
-                        id="research-question"
-                        className="input textarea"
-                        rows={3}
-                        value={project.question}
-                        onChange={(event) => updateProject("question", event.target.value)}
-                        placeholder="Ex.: Como a inteligência artificial generativa tem sido usada no ensino superior?"
-                      />
-                      <p className="field-hint">Com suas palavras. Dá para ajustar depois.</p>
-                    </div>
-                    <fieldset className="field">
-                      <legend>Bases de pesquisa</legend>
-                      <div className="choice-grid">
-                        {sources.map((source) => {
-                          const checked = project.sources.includes(source.id);
-                          return (
-                            <label
-                              className={`choice${checked ? " is-checked" : ""}`}
-                              key={source.id}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => toggleSource(source.id)}
-                              />
-                              <CheckBox />
-                              <span className="choice-text">
-                                <strong>{source.label}</strong>
-                              </span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </fieldset>
-                  </Card>
-                </>
+                  </fieldset>
+                </div>
               )}
 
               {step === 1 && (
-                <>
-                  <p className="note rule-line">
-                    Termos do mesmo conceito: <span className="op">OR</span> · Entre conceitos:{" "}
-                    <span className="op">AND</span> · Use 2 ou 3 conceitos.
-                  </p>
-
+                <div className="stack">
                   <AiAssistant
                     question={project.question}
                     onRun={logAiRun}
                     onAdd={addSuggestedConcepts}
                   />
 
-                  {project.concepts.map((concept, index) => {
-                    const off = concept.included === false;
-                    return (
-                      <section
-                        className={`card concept${off ? " is-off" : ""}`}
-                        key={concept.id}
-                        aria-labelledby={`heading-${concept.id}`}
-                      >
-                        <div className="card-head">
-                          <div className="concept-title">
-                            <span className="concept-badge" aria-hidden="true">
-                              C{index + 1}
-                            </span>
-                            <h2 id={`heading-${concept.id}`}>Conceito {index + 1}</h2>
-                          </div>
-                          <div className="card-actions">
-                            <Switch
-                              checked={!off}
-                              onChange={() => toggleConcept(concept.id)}
-                              label="Usar na consulta"
-                            />
-                            {project.concepts.length > 2 && (
-                              <button
-                                className="btn btn-ghost btn-sm icon-btn is-danger"
-                                type="button"
-                                onClick={() => removeConcept(concept.id)}
-                                aria-label={`Remover conceito ${index + 1}`}
-                                title="Remover conceito"
-                              >
-                                <TrashIcon />
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                        <div className="card-body">
-                          <div className="field">
-                            <label htmlFor={`concept-label-${concept.id}`}>Nome do conceito</label>
-                            <input
-                              id={`concept-label-${concept.id}`}
-                              className="input"
-                              value={concept.label}
-                              onChange={(event) => updateConcept(concept.id, "label", event.target.value)}
-                              placeholder="Ex.: Inteligência artificial"
-                            />
-                          </div>
-                          <div className="field">
-                            <label htmlFor={`concept-terms-${concept.id}`}>Termos e sinônimos</label>
-                            <textarea
-                              id={`concept-terms-${concept.id}`}
-                              className="input textarea"
-                              rows={2}
-                              value={concept.terms}
-                              onChange={(event) => updateConcept(concept.id, "terms", event.target.value)}
-                              aria-describedby={`concept-hint-${concept.id}`}
-                              placeholder="Ex.: artificial intelligence; generative AI; machine learning"
-                            />
-                            <p className="field-hint" id={`concept-hint-${concept.id}`}>
-                              Separe com ponto e vírgula, os mais importantes primeiro.
-                            </p>
-                          </div>
-                          <ConceptTermSuggest
-                            question={project.question}
-                            label={concept.label}
-                            terms={concept.terms}
-                            onAddTerm={(term) => appendTerm(concept.id, term)}
-                            onRun={logAiRun}
-                          />
-                        </div>
-                      </section>
-                    );
-                  })}
+                  <section className="concepts-panel" aria-labelledby="concepts-heading">
+                    <div className="concepts-panel-head">
+                      <div>
+                        <h2 id="concepts-heading">Seus conceitos</h2>
+                        <p className="field-hint">
+                          O que entra na consulta. Edite ou remova antes de continuar.
+                        </p>
+                      </div>
+                      <button className="btn btn-secondary btn-sm" type="button" onClick={addConcept}>
+                        <PlusIcon /> Adicionar
+                      </button>
+                    </div>
 
-                  <button className="add-concept" type="button" onClick={addConcept}>
-                    <PlusIcon /> Adicionar outro conceito
-                  </button>
+                    <div className="concept-list">
+                      {project.concepts.map((concept, index) => {
+                        return (
+                          <section
+                            className="concept-row"
+                            key={concept.id}
+                            aria-labelledby={`heading-${concept.id}`}
+                          >
+                            <div className="concept-row-head">
+                              <h3 id={`heading-${concept.id}`}>
+                                <span className="concept-index" aria-hidden="true">
+                                  {index + 1}
+                                </span>
+                                Conceito {index + 1}
+                              </h3>
+                              {project.concepts.length > 1 && (
+                                <button
+                                  className="btn btn-ghost btn-sm icon-btn is-danger"
+                                  type="button"
+                                  onClick={() => removeConcept(concept.id)}
+                                  aria-label={`Remover conceito ${index + 1}`}
+                                  title="Remover"
+                                >
+                                  <TrashIcon />
+                                </button>
+                              )}
+                            </div>
+                            <div className="field">
+                              <label htmlFor={`concept-label-${concept.id}`}>Nome</label>
+                              <input
+                                id={`concept-label-${concept.id}`}
+                                className="input"
+                                value={concept.label}
+                                onChange={(event) =>
+                                  updateConcept(concept.id, "label", event.target.value)
+                                }
+                                placeholder="Ex.: Inteligência artificial"
+                              />
+                            </div>
+                            <div className="field">
+                              <label htmlFor={`concept-terms-${concept.id}`}>Termos</label>
+                              <textarea
+                                id={`concept-terms-${concept.id}`}
+                                className="input textarea"
+                                rows={2}
+                                value={concept.terms}
+                                onChange={(event) =>
+                                  updateConcept(concept.id, "terms", event.target.value)
+                                }
+                                placeholder="artificial intelligence; generative AI; machine learning"
+                              />
+                            </div>
+                            <ConceptTermSuggest
+                              question={project.question}
+                              label={concept.label}
+                              terms={concept.terms}
+                              onAddTerm={(term) => appendTerm(concept.id, term)}
+                              onRun={logAiRun}
+                            />
+                          </section>
+                        );
+                      })}
+                    </div>
 
-                  {activeConcepts(project).length >= 4 && (
-                    <Callout tone="warning" role="note">
-                      Com {activeConcepts(project).length} conceitos é comum não haver resultados.
-                      Desmarque o menos essencial em “Usar na consulta”.
-                    </Callout>
-                  )}
-                </>
+                    {activeConcepts(project).length >= 4 && (
+                      <Callout tone="warning" role="note">
+                        Com {activeConcepts(project).length} conceitos é comum não haver resultados.
+                        Desmarque o menos essencial.
+                      </Callout>
+                    )}
+                  </section>
+                </div>
               )}
 
               {step === 2 && (
-                <>
+                <div className="stack">
                   <CombinationMatrix
                     project={project}
                     sourceIds={project.sources}
                     onCount={setHitCount}
                   />
 
-                  <label className={`choice${project.searchesConfirmed ? " is-checked" : ""}`}>
+                  <label className={`confirm-row${project.searchesConfirmed ? " is-checked" : ""}`}>
                     <input
                       type="checkbox"
                       checked={project.searchesConfirmed}
                       onChange={(event) => updateProject("searchesConfirmed", event.target.checked)}
                     />
                     <CheckBox />
-                    <span className="choice-text">
-                      <strong>Já fiz as buscas e baixei os resultados</strong>
-                    </span>
+                    <span>Já fiz as buscas e baixei os resultados</span>
                   </label>
-                </>
+                </div>
               )}
 
               {step === 3 && (
-                <>
+                <div className="stack">
+                  <Help summary="Como exportar em RIS">
+                    <ul>
+                      {selectedSources.map((source) => (
+                        <li key={source.id}>
+                          <b>{source.label}:</b> {source.exportHint}
+                        </li>
+                      ))}
+                    </ul>
+                  </Help>
+
                   <label className="dropzone">
                     <input
                       type="file"
@@ -578,36 +588,32 @@ function Guide({ saved }: { saved: string | undefined }) {
                       multiple
                       onChange={importFiles}
                     />
-                    <span className="dropzone-icon">
-                      <UploadIcon />
-                    </span>
-                    <strong>Escolher arquivos .ris</strong>
-                    <span>ou arraste aqui. Pode enviar vários.</span>
+                    <UploadIcon />
+                    <strong>Arquivos .ris</strong>
+                    <span>Clique ou arraste. Vários arquivos ok.</span>
                   </label>
 
-                  <Help summary="O que é lido e como as duplicatas são removidas">
+                  <Help summary="Campos lidos e duplicatas">
                     <ul>
                       <li>
-                        <b>Lido de cada registro:</b> título (obrigatório), autores, ano, periódico,
-                        palavras-chave e DOI.
+                        <b>Lido:</b> título, autores, ano, periódico, palavras-chave e DOI.
                       </li>
                       <li>
-                        <b>Duplicatas:</b> pelo DOI ou, sem DOI, por título, ano e primeiro autor.
-                        Repetidos entre lotes e entre bases também saem.
+                        <b>Duplicatas:</b> DOI; sem DOI, título + ano + primeiro autor.
                       </li>
                     </ul>
                   </Help>
 
                   {project.importedFiles.length > 0 && (
-                    <Card id="import-summary-heading" title="Resumo da importação">
+                    <Section id="import-summary-heading" title="Importação">
                       <div className="stats">
                         <Stat
                           value={project.records.length}
-                          label={plural(project.records.length, "registro lido", "registros lidos")}
+                          label={plural(project.records.length, "lido", "lidos")}
                         />
                         <Stat
                           value={uniqueRecords.length}
-                          label={plural(uniqueRecords.length, "registro único", "registros únicos")}
+                          label={plural(uniqueRecords.length, "único", "únicos")}
                         />
                         <Stat
                           value={duplicateCount}
@@ -621,11 +627,11 @@ function Guide({ saved }: { saved: string | undefined }) {
                           </li>
                         ))}
                       </ul>
-                    </Card>
+                    </Section>
                   )}
 
                   {uniqueRecords.length > 0 && (
-                    <Card id="records-heading" title="Primeiros registros">
+                    <Section id="records-heading" title="Primeiros registros">
                       <div
                         className="table-wrap"
                         tabIndex={0}
@@ -653,77 +659,62 @@ function Guide({ saved }: { saved: string | undefined }) {
                           </tbody>
                         </table>
                       </div>
-                    </Card>
+                    </Section>
                   )}
-
-                </>
+                </div>
               )}
 
               {step === 4 && (
-                <>
+                <div className="stack">
                   <div className="stats">
                     <Stat
                       value={uniqueRecords.length}
-                      label={plural(uniqueRecords.length, "registro único", "registros únicos")}
-                      hint={`${project.records.length} ${plural(project.records.length, "registro lido", "registros lidos")}`}
+                      label={plural(uniqueRecords.length, "único", "únicos")}
                     />
                     <Stat
                       value={duplicateCount}
                       label={plural(duplicateCount, "duplicata", "duplicatas")}
-                      hint="fora dos indicadores"
                     />
                     <Stat
                       value={yearsWithRecords}
-                      label={plural(yearsWithRecords, "ano com registros", "anos com registros")}
-                      hint="com ano identificado"
+                      label={plural(yearsWithRecords, "ano", "anos")}
                     />
-                    <Stat
-                      value={authorTotal}
-                      label={plural(authorTotal, "autor", "autores")}
-                      hint="nomes como exportados"
-                    />
+                    <Stat value={authorTotal} label={plural(authorTotal, "autor", "autores")} />
                   </div>
 
                   {uniqueRecords.length === 0 ? (
                     <div className="empty">
-                      <strong>Ainda não há registros para analisar.</strong>
-                      <p>Volte à etapa de importação e selecione ao menos um arquivo RIS.</p>
+                      <strong>Nenhum registro para analisar.</strong>
                       <button className="btn btn-secondary" type="button" onClick={() => goTo(3)}>
-                        Ir para a importação
+                        Ir para importação
                       </button>
                     </div>
                   ) : (
                     <>
                       <YearChart series={yearCounts} />
                       <div className="chart-grid">
-                        <BarList id="authors-heading" title="Autores mais frequentes" values={authorCounts} />
-                        <BarList id="journals-heading" title="Periódicos mais frequentes" values={journalCounts} />
-                        <BarList id="keywords-heading" title="Palavras-chave mais frequentes" values={keywordCounts} />
+                        <BarList id="authors-heading" title="Autores" values={authorCounts} />
+                        <BarList id="journals-heading" title="Periódicos" values={journalCounts} />
+                        <BarList id="keywords-heading" title="Palavras-chave" values={keywordCounts} />
                       </div>
-
-                      <div className="matrix-footer">
-                        <button
-                          className="btn btn-primary"
-                          type="button"
-                          onClick={() => downloadCsv(uniqueRecords)}
-                        >
-                          <DownloadIcon /> Baixar CSV dos registros únicos
-                        </button>
-                        <p className="note">
-                          Os números descrevem só o que foi importado. Frequência não mede qualidade.
-                        </p>
-                      </div>
+                      <button
+                        className="btn btn-secondary"
+                        type="button"
+                        onClick={() => downloadCsv(uniqueRecords)}
+                      >
+                        <DownloadIcon /> Baixar CSV
+                      </button>
                     </>
                   )}
 
-                  <Card id="summary-heading" title="Resumo do projeto">
+                  <Section id="summary-heading" title="Resumo">
                     <dl className="summary">
                       <div>
                         <dt>Projeto</dt>
                         <dd>{project.title || "Sem nome"}</dd>
                       </div>
                       <div>
-                        <dt>Pergunta de pesquisa</dt>
+                        <dt>Pergunta</dt>
                         <dd>{project.question || "Não informada"}</dd>
                       </div>
                       <div>
@@ -734,21 +725,21 @@ function Guide({ saved }: { saved: string | undefined }) {
                         </dd>
                       </div>
                       <div>
-                        <dt>Arquivos importados</dt>
+                        <dt>Arquivos</dt>
                         <dd>{project.importedFiles.join(", ") || "Nenhum"}</dd>
                       </div>
                       <div>
-                        <dt>Uso de IA</dt>
+                        <dt>IA</dt>
                         <dd>
                           {project.aiLog.length === 0 ? (
-                            "Nenhuma sugestão da IA foi solicitada."
+                            "Nenhuma sugestão solicitada."
                           ) : (
                             <ul className="ai-log">
                               {project.aiLog.map((run) => (
                                 <li key={run.id}>
                                   {new Date(run.at).toLocaleString("pt-BR")} ·{" "}
-                                  {run.kind === "concepts" ? "conceitos" : "termos"} · modelo{" "}
-                                  {run.model} (prompt {run.promptVersion}): {run.summary}
+                                  {run.kind === "concepts" ? "conceitos" : "termos"} · {run.model}:{" "}
+                                  {run.summary}
                                 </li>
                               ))}
                             </ul>
@@ -756,8 +747,8 @@ function Guide({ saved }: { saved: string | undefined }) {
                         </dd>
                       </div>
                     </dl>
-                  </Card>
-                </>
+                  </Section>
+                </div>
               )}
             </div>
           </main>

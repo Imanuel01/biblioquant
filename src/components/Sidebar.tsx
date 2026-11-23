@@ -1,4 +1,4 @@
-import { CheckIcon } from "./icons";
+import { PlusIcon } from "./icons";
 import { LogoMark } from "./illustrations";
 
 type Props = {
@@ -6,9 +6,10 @@ type Props = {
   step: number;
   furthest: number;
   onSelect: (index: number) => void;
+  onNewProject: () => void;
 };
 
-export function Sidebar({ steps, step, furthest, onSelect }: Props) {
+export function Sidebar({ steps, step, furthest, onSelect, onNewProject }: Props) {
   return (
     <aside className="sidebar">
       <a className="brand" href="#" aria-label="BiblioQuant, voltar ao início">
@@ -17,7 +18,6 @@ export function Sidebar({ steps, step, furthest, onSelect }: Props) {
       </a>
 
       <nav className="sidebar-nav" aria-label="Etapas da bibliometria">
-        <p className="nav-title">Etapas</p>
         <ol className="steps">
           {steps.map((item, index) => {
             const state = step === index ? "current" : index <= furthest ? "done" : "todo";
@@ -30,8 +30,8 @@ export function Sidebar({ steps, step, furthest, onSelect }: Props) {
                   disabled={index > furthest}
                   onClick={() => onSelect(index)}
                 >
-                  <span className="nav-marker" aria-hidden="true">
-                    {state === "done" ? <CheckIcon /> : index + 1}
+                  <span className="nav-index" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="nav-label">{item.label}</span>
                   {state === "done" && <span className="sr-only">(concluída)</span>}
@@ -41,6 +41,12 @@ export function Sidebar({ steps, step, furthest, onSelect }: Props) {
           })}
         </ol>
       </nav>
+
+      <div className="sidebar-footer">
+        <button className="btn btn-secondary btn-sm sidebar-new" type="button" onClick={onNewProject}>
+          <PlusIcon /> Novo projeto
+        </button>
+      </div>
     </aside>
   );
 }

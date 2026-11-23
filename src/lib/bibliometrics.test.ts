@@ -53,14 +53,6 @@ describe("createSearch", () => {
     expect(createSearch(blankProject, "wos")).toBe("");
   });
 
-  it("ignora conceitos desmarcados sem apagá-los do projeto", () => {
-    const withToggle: Project = {
-      ...project,
-      concepts: [project.concepts[0], { ...project.concepts[1], included: false }],
-    };
-    expect(createSearch(withToggle, "scienceDirect")).toBe('("generative AI" OR LLM)');
-    expect(withToggle.concepts).toHaveLength(2);
-  });
 });
 
 describe("limite de conectores da ScienceDirect", () => {
@@ -109,7 +101,7 @@ describe("teste de combinações", () => {
     ...blankProject,
     concepts: [
       { id: "a", label: "IA generativa", terms: "generative AI; LLM" },
-      { id: "b", label: "Busca", terms: "search strategy", included: false },
+      { id: "b", label: "Busca", terms: "search strategy" },
       { id: "c", label: "Estratégia", terms: "search string" },
       { id: "d", label: "Bibliometria", terms: "bibliometric analysis" },
     ],
@@ -118,12 +110,20 @@ describe("teste de combinações", () => {
   it("lista cada conceito, depois pares e por último todos, com o número da etapa de busca", () => {
     expect(conceptCombinations(project).map((item) => item.code)).toEqual([
       "C1",
+      "C2",
       "C3",
       "C4",
+      "C1 + C2",
       "C1 + C3",
       "C1 + C4",
+      "C2 + C3",
+      "C2 + C4",
       "C3 + C4",
+      "C1 + C2 + C3",
+      "C1 + C2 + C4",
       "C1 + C3 + C4",
+      "C2 + C3 + C4",
+      "C1 + C2 + C3 + C4",
     ]);
   });
 
@@ -155,7 +155,7 @@ describe("teste de combinações", () => {
   it("monta a tabela de exportação com resultados anotados e consultas por base", () => {
     const table = combinationsTable(annotated(), ["wos", "scopus"]);
     expect(table.sources).toEqual(["Web of Science", "Scopus"]);
-    expect(table.rows).toHaveLength(7);
+    expect(table.rows).toHaveLength(15);
     expect(table.rows[0]).toEqual({
       code: "C1",
       names: "IA generativa",
@@ -182,12 +182,12 @@ describe("teste de combinações", () => {
     expect(wos).toMatchObject({ value: 1234, type: Number, format: "#,##0" });
     expect(scopus.value).toBe("—");
 
-    const final = results.data[10] as { value: string; backgroundColor?: string }[];
-    expect(final[0].value).toBe("C1 + C3 + C4 (final)");
+    const final = results.data[18] as { value: string; backgroundColor?: string }[];
+    expect(final[0].value).toBe("C1 + C2 + C3 + C4 (final)");
     expect(final[0].backgroundColor).toBeDefined();
 
     // Uma linha por combinação e base, com a célula da combinação mesclada entre as bases.
-    expect(queries.data).toHaveLength(4 + 7 * 2);
+    expect(queries.data).toHaveLength(4 + 15 * 2);
     expect(queries.data[4][0]).toMatchObject({ value: "C1", rowSpan: 2 });
     expect(queries.data[5][0]).toBeNull();
   });
