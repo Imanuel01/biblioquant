@@ -65,13 +65,6 @@ export const AlertIcon = (props: IconProps) => (
   </Icon>
 );
 
-export const LockIcon = (props: IconProps) => (
-  <Icon {...props}>
-    <rect x="5" y="10.5" width="14" height="9.5" rx="1.8" />
-    <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
-  </Icon>
-);
-
 export const FileIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M14 3.5H7.5a1.5 1.5 0 0 0-1.5 1.5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V7.5L14 3.5ZM14 3.5V7.5h4M9 12.5h6M9 16h6" />
