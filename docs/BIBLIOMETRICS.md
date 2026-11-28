@@ -26,7 +26,7 @@ Web of Science recebe `TS=(...)`; Scopus recebe `TITLE-ABS-KEY(...)`; ScienceDir
 
 A partir dos registros únicos: quantidade de registros e duplicatas, autores distintos, anos com registros e frequência de autores, periódicos e palavras-chave. `countBy` conta cada valor textual não vazio uma vez por publicação (após remover espaços nas extremidades), ordena por frequência decrescente (desempate alfabético) e retorna seis itens por padrão. `yearSeries` preenche lacunas com zero, exceto quando a amplitude excede 40 anos. Variações de caixa, grafia, abreviações e homônimos não são reconciliados; não equivale a desambiguação de autores. Anos fora de 1900–2099 são ignorados na série. Não há cálculo de índice h, redes de coautoria ou análise de citações.
 
-Excel: planilhas Resultados e Consultas com contagens anotadas e strings. CSV: título, autores, ano, periódico, palavras-chave e DOI dos registros únicos. A exportação não é um backup integral do projeto.
+Excel: planilhas Resultados e Consultas com contagens anotadas e strings; Word: tabela acadêmica editável de contagens por combinação e base. Consulte [exportação acadêmica](ACADEMIC-EXPORT.md). CSV: título, autores, ano, periódico, palavras-chave e DOI dos registros únicos. A exportação não é um backup integral do projeto.
 
 ## Reprodutibilidade acadêmica
 

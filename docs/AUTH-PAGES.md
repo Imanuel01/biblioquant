@@ -1,4 +1,4 @@
-# Login e cadastro — v1.2.3 (escopo acadêmico)
+# Login e cadastro — escopo acadêmico — v1.3.0
 
 Login e cadastro usam Supabase Auth com cliente SSR. O cadastro com nome, e-mail e senha inicia uma sessão sem confirmação por e-mail. O e-mail é um identificador não verificado, não uma prova de identidade. A senha e os campos continuam validados; o servidor verifica getUser na ferramenta em `/`, rejeita usuários anônimos e preserva as políticas RLS do banco. Logout local preservado.
 
@@ -17,4 +17,4 @@ No Supabase, mantenha o provedor Email ativo e desative Confirm email para a ava
 
 Não há verificação de titularidade do e-mail nem recuperação automática de senha. Use participantes conhecidos, contas de teste e dados não sensíveis; não trate e-mails como identidade comprovada. Se esquecer a senha, o participante deverá contatar o responsável; não redefina senhas com base apenas em um e-mail declarado. Confirmação e recuperação ficam fora desta entrega.
 
-A ferramenta em `/` exige autenticação. `/dashboard` é um redirecionamento de compatibilidade. `/api/suggest` ainda não exige sessão; não disponibilize a plataforma aos participantes antes de proteger essa API, controlar consumo de IA e implementar persistência em nuvem isolada. Consulte PROJECT-WORKSPACE.md.
+A ferramenta em `/` exige autenticação. `/dashboard` é um redirecionamento de compatibilidade. `/api/suggest` e `/api/ai/usage` exigem sessão válida. A persistência em nuvem usa RLS e a geração assistida respeita cotas persistentes. Consulte [workspace](PROJECT-WORKSPACE.md), [cotas](AI-QUOTAS.md) e [validação](RELEASE-VALIDATION.md) antes da coleta.

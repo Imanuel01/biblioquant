@@ -1,20 +1,20 @@
-# Workspace de pesquisa — v1.2.3
+# Workspace de pesquisa — v1.3.0
 
-Após autenticação, `/` abre a interface original de cinco etapas. `/dashboard` redireciona para `/`. O servidor verifica a identidade com `auth.getUser()` a cada acesso à página protegida; o proxy atualiza cookies também em `/`.
+Após autenticação, `/` abre as cinco etapas: Projeto, Busca, Bases, Importação e Resultados. `/dashboard` redireciona para `/`. O servidor verifica a identidade com `auth.getUser()`.
 
-A biblioteca permite criar, abrir, renomear e excluir projetos. O estado de cada projeto (incluindo etapa e progresso) é salvo automaticamente no localStorage com chave associada ao UUID do usuário autenticado. O logout tenta salvar o estado antes de encerrar a sessão local. A persistência em nuvem e o perfil editável são etapas futuras. O endpoint de IA continua sujeito aos controles existentes; a proteção específica da API será tratada em versão posterior.
+A biblioteca Meus projetos permite criar, abrir, renomear e excluir pesquisas. O Supabase é a fonte principal; RLS restringe registros ao proprietário. Título, pergunta, conceitos, bases, contagens, registros importados e progresso são persistidos. O salvamento automático aguarda 700 ms e confirma a escrita antes de indicar sucesso. Atualizações e exclusões usam revisão esperada; conflitos não são mesclados automaticamente. O logout tenta concluir a gravação antes de encerrar a sessão.
 
-## Limitações
+Rascunhos e seleção do projeto ativo utilizam `sessionStorage` por conta. Projetos locais da v1.2.3 podem ser copiados pela opção Importar projetos deste navegador, sem sobrescrever IDs existentes. Dados anônimos anteriores não são importados automaticamente. Não há sincronização em tempo real nem garantia de recuperação após fechamento da aba; aguarde a confirmação de salvamento ou exporte o rascunho em caso de falha.
 
-- A separação por UUID evita misturar projetos na interface, mas não é um controle de acesso ao armazenamento do navegador. Não usar dados sensíveis em computadores compartilhados; o armazenamento local pode ser inspecionado ou apagado. Usar uma única aba por conta durante a avaliação, pois não há controle de concorrência entre abas.
-- Os dados anteriores ao login (`biblioquant-guided-project-v1` e `biblioquant-projects-v1`) não são apagados nem importados automaticamente, pois não têm identificação de proprietário. Uma migração explícita pode ser feita depois, mediante identificação do titular.
-- Dados corrompidos bloqueiam a restauração sem sobrescrever o armazenamento.
+A API de IA exige autenticação e cotas persistentes. O indicador da sidebar consulta o consumo sem reservar chamadas. As exportações incluem Excel e Word na matriz de buscas e CSV dos registros únicos. Não há tela de edição de perfil ou exclusão autônoma de conta; solicitações de privacidade devem ser encaminhadas ao responsável.
 
 ## Validação manual
 
-1. Sem sessão, abrir `/` e verificar redirecionamento para `/login`.
-2. Entrar ou cadastrar nova conta; verificar as cinco etapas originais.
-3. Criar dois projetos, preencher campos distintos, alternar e recarregar; conferir campos e progresso.
-4. Renomear um projeto, excluir outro mediante confirmação, verificar que os demais permanecem.
-5. Sair, entrar em outra conta e confirmar que os projetos da primeira não aparecem na interface. Voltar à primeira conta e conferir a restauração.
-6. Testar em tela estreita e verificar todas as etapas, importação RIS e exportação.
+1. Sem sessão, abrir `/` e verificar o redirecionamento para login.
+2. Criar duas pesquisas, editar, alternar, renomear e excluir uma pesquisa de teste; conferir as alterações após recarregar.
+3. Abrir a mesma conta em outro navegador e conferir dados e etapa.
+4. Entrar em outra conta e confirmar ausência das pesquisas da primeira.
+5. Editar a mesma revisão em duas abas e verificar conflito sem sobrescrita automática.
+6. Simular falha de rede, recuperar rascunho e testar a interface em tela estreita.
+
+Consulte [persistência](CLOUD-PERSISTENCE.md), [segurança](../SECURITY.md) e [roteiro de validação](RELEASE-VALIDATION.md).

@@ -1,6 +1,6 @@
-# Persistência em nuvem (v1.2.4)
+# Persistência em nuvem — v1.3.0
 
-A tabela `public.projects` existente é a fonte principal. A aplicação usa a chave publicável e a sessão do pesquisador, com RLS de proprietário. Nenhuma nova migração é necessária. O payload JSONB armazena os dados bibliométricos e as colunas separadas mantêm o título, pergunta, etapas e revisão. Os arquivos RIS originais não são enviados: somente registros extraídos e nomes de arquivos.
+A tabela `public.projects` existente é a fonte principal. A aplicação usa a chave publicável e a sessão do pesquisador, com RLS de proprietário. A tabela foi criada na migração inicial; as migrações posteriores de IA são descritas em [SUPABASE.md](SUPABASE.md). O payload JSONB armazena os dados bibliométricos e as colunas separadas mantêm o título, pergunta, etapas e revisão. Os arquivos RIS originais não são enviados: somente registros extraídos e nomes de arquivos.
 
 - O salvamento aguarda 700 ms após alterações; operações de biblioteca e logout solicitam gravação imediata. As escritas são serializadas e confirmadas individualmente. O indicador só mostra sucesso após confirmação.
 - Atualizações e exclusões filtram ID, proprietário e revisão. Uma revisão divergente bloqueia novas gravações nesta sessão; exporte o rascunho e recarregue. Não há merge automático. Operações de múltiplas linhas não são transações atômicas.
