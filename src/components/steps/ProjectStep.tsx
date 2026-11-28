@@ -20,6 +20,7 @@ export function ProjectStep({
         <label htmlFor="project-title">Nome</label>
         <input
           id="project-title"
+          maxLength={500}
           className="input"
           value={project.title}
           onChange={(event) => updateProject("title", event.target.value)}
@@ -30,6 +31,7 @@ export function ProjectStep({
         <label htmlFor="research-question">Pergunta de pesquisa</label>
         <textarea
           id="research-question"
+          maxLength={12000}
           className="input textarea"
           rows={3}
           value={project.question}
