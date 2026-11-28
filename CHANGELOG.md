@@ -1,6 +1,12 @@
 # Histórico de versões
 
-## Em preparação — v1.0.9
+## v1.1.0 — Versão consolidada do TCC
+- Sincronização da versão do pacote e do lockfile.
+- Suspensão do salvamento automático após falha de restauração, com confirmação explícita para reiniciar.
+- Três casos adicionais de teste de restauração (46 casos previstos).
+- Ajuste de orientação na etapa de busca e atualização da documentação.
+
+## v1.0.9 — Documentação e qualidade
 - Documentação técnica, instruções de instalação, segurança, testes e workflow de CI.
 
 ## v1.0.8 — Segurança e dependências
@@ -31,4 +37,4 @@
 ## v1.0.0 — Baseline
 - Registro da versão de referência, com 29 testes aprovados.
 
-As versões acima identificam tags do roadmap, não o campo version do package.json. O histórico foi reconstruído a partir dos registros de desenvolvimento; não implica que todos os deploys tenham sido verificados.
+Até v1.0.9, as tags do roadmap eram independentes do campo version do package.json. A partir da v1.1.0, os campos de versão do pacote e do lockfile são sincronizados com a release. O histórico foi reconstruído a partir dos registros de desenvolvimento; não implica que todos os deploys tenham sido verificados.

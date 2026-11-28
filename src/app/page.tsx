@@ -40,11 +40,12 @@ export default function Home() {
 function Guide({ saved }: { saved: string | undefined }) {
   const [initial] = useState(() => parseSaved(saved));
   const [error, setError] = useState(initial.error);
+  const [restoreBlocked, setRestoreBlocked] = useState(Boolean(initial.error));
   const [notice, setNotice] = useState("");
   const { project, resetProject, updateProject, updateConcept, toggleSource, addConcept, removeConcept, setHitCount, logAiRun, addSuggestedConcepts, appendTerm, importFiles } = useProject(initial.project, setError, setNotice);
   const { uniqueRecords, duplicateCount, yearCounts, authorCounts, journalCounts, keywordCounts, authorTotal, yearsWithRecords, selectedSources } = useBibliometricResults(project);
   const { step, furthest, current, headingRef, scrollerRef, goTo, nextStep, previousStep, selectStep, resetWizard } = useWizard(initial, project, uniqueRecords.length, setError, setNotice);
-  useProjectStorage(saved !== undefined, project, step, furthest, setError);
+  useProjectStorage(saved !== undefined && !restoreBlocked, project, step, furthest, setError);
 
   function newProject() {
     const hasWork =
@@ -54,7 +55,9 @@ function Guide({ saved }: { saved: string | undefined }) {
       project.records.length > 0 ||
       Object.keys(project.hitCounts).length > 0 ||
       furthest > 0;
-    if (
+    if (restoreBlocked) {
+      if (!window.confirm("Não foi possível restaurar os dados anteriores. Começar um novo projeto substituirá os dados salvos. Deseja continuar?")) return;
+    } else if (
       hasWork &&
       !window.confirm("Começar um novo projeto? O progresso atual neste navegador será apagado.")
     ) {
@@ -62,6 +65,7 @@ function Guide({ saved }: { saved: string | undefined }) {
     }
     resetProject();
     resetWizard();
+    setRestoreBlocked(false);
   }
 
   return (
@@ -155,6 +159,11 @@ function Guide({ saved }: { saved: string | undefined }) {
                 </Callout>
               )}
               {!error && notice && <Callout tone="success">{notice}</Callout>}
+              {restoreBlocked && (
+                <Callout tone="warning" role="note">
+                  Salvamento automático suspenso para preservar os dados anteriores. Faça backup antes de iniciar um novo projeto.
+                </Callout>
+              )}
             </div>
 
             <nav className="actions" aria-label="Navegação entre etapas">

@@ -28,6 +28,10 @@ describe("parseSaved", () => {
   });
 });
 
+it.each(["{}", "null", '{"project":null}'])("rejeita armazenamento sem projeto: %s", (saved) => {
+  expect(parseSaved(saved).error).not.toBe("");
+});
+
 it("rejeita projeto com campos corrompidos", () => {
   expect(parseSaved(JSON.stringify({ project: { records: null } })).error).not.toBe("");
 });
