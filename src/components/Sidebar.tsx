@@ -7,9 +7,13 @@ type Props = {
   furthest: number;
   onSelect: (index: number) => void;
   onNewProject: () => void;
+  onProjects: () => void;
+  email: string;
+  onLogout: () => void;
+  loggingOut: boolean;
 };
 
-export function Sidebar({ steps, step, furthest, onSelect, onNewProject }: Props) {
+export function Sidebar({ steps, step, furthest, onSelect, onNewProject, onProjects, email, onLogout, loggingOut }: Props) {
   return (
     <aside className="sidebar">
       <a className="brand" href="#" aria-label="BiblioQuant, voltar ao início">
@@ -46,6 +50,8 @@ export function Sidebar({ steps, step, furthest, onSelect, onNewProject }: Props
         <button className="btn btn-secondary btn-sm sidebar-new" type="button" onClick={onNewProject}>
           <PlusIcon /> Novo projeto
         </button>
+        <button className="btn btn-secondary btn-sm sidebar-new" type="button" onClick={onProjects}>Meus projetos</button>
+        <details className="workspace-account"><summary>Minha conta</summary><p>{email}</p><button className="btn btn-secondary btn-sm" type="button" onClick={onLogout} disabled={loggingOut}>{loggingOut ? "Saindo…" : "Sair da conta"}</button></details>
       </div>
     </aside>
   );

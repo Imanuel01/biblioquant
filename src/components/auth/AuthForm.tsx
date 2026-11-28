@@ -28,12 +28,12 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         const details = registerSchema.parse(raw);
         const { data, error: failure } = await supabase.auth.signUp({email,password,options:{data:{full_name:details.fullName}}});
         if (failure) { setError('Não foi possível concluir o cadastro. Confira os dados ou tente novamente mais tarde.'); return; }
-        if (data.session) { router.replace('/dashboard'); router.refresh(); return; }
+        if (data.session) { router.replace('/'); router.refresh(); return; }
         setError('Não foi possível iniciar a sessão após o cadastro. Tente entrar ou contate o responsável pela avaliação.');
       } else {
         const { error: failure } = await supabase.auth.signInWithPassword({email,password});
         if (failure) { setError('Não foi possível entrar. Confira o e-mail e a senha.'); return; }
-        router.replace('/dashboard'); router.refresh();
+        router.replace('/'); router.refresh();
       }
     } catch { setError('Não foi possível conectar ao serviço de autenticação. Tente novamente.'); }
     finally { setBusy(false); }
