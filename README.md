@@ -8,7 +8,7 @@ Aplicação web acadêmica para apoiar a construção de estratégias de busca e
 
 1. **Projeto:** informe nome, pergunta e bases (Web of Science, Scopus e ScienceDirect).
 2. **Busca:** organize conceitos e termos em inglês; use sugestões opcionais de IA.
-3. **Bases:** copie as consultas, execute-as nas plataformas externas, anote as contagens e exporte a matriz em Excel.
+3. **Bases:** copie as consultas, execute-as nas plataformas externas, anote as contagens e exporte a matriz em Excel ou Word acadêmico.
 4. **Importação:** importe os resultados em RIS; confira registros e duplicatas.
 5. **Resultados:** examine indicadores descritivos e exporte os registros únicos em CSV.
 
@@ -38,11 +38,19 @@ npm audit --omit=dev
 npm run start
 ```
 
-O último comando serve o build de produção. O projeto utiliza Next.js, React, TypeScript, Zod, Vitest e write-excel-file.
+O último comando serve o build de produção. O projeto utiliza Next.js, React, TypeScript, Zod, Vitest, write-excel-file e fflate.
 
 ## Documentação
 
 - [Arquitetura](docs/ARCHITECTURE.md)
+- [Autenticação SSR](docs/AUTH-INFRASTRUCTURE.md)
+- [Login e cadastro](docs/AUTH-PAGES.md)
+- [Workspace](docs/PROJECT-WORKSPACE.md)
+- [Persistência](docs/CLOUD-PERSISTENCE.md)
+- [Supabase e migrações](docs/SUPABASE.md)
+- [Cotas de IA](docs/AI-QUOTAS.md)
+- [Exportação acadêmica](docs/ACADEMIC-EXPORT.md)
+- [Gabarito RIS](docs/EXAMPLE-RIS.md)
 - [Algoritmos bibliométricos](docs/BIBLIOMETRICS.md)
 - [Integração com IA](docs/AI.md)
 - [Modelo de dados](docs/DATA-MODEL.md)

@@ -1,8 +1,15 @@
 # Histórico de versões
 
-## v1.3.0 — Candidata à versão acadêmica
+## v1.3.1 — Revisão documental (proposta)
+- Alinhamento da documentação à implementação acadêmica e gabarito de validação RIS.
+- Sem alterações funcionais ou novas dependências.
+
+## v1.3.0 — Versão acadêmica
 - Contagem de autores e palavras-chave por publicação; aviso de registros RIS sem título; rejeição de anos inválidos nos indicadores e grupos vazios nas consultas.
-- Seis regressões unitárias adicionais; documentação, segurança e roteiro de validação atualizados.
+- Seis regressões bibliométricas adicionais; documentação, segurança e roteiro de validação atualizados.
+- Indicador de cotas sincronizado com o horário do PostgreSQL e atualização durante solicitações.
+- Exportação acadêmica Excel e Word, com tabela de resultados em grade completa.
+- 114 casos unitários definidos no código final; a última execução integral registrada na conversa antes desses ajustes confirmou 110 casos.
 
 ## v1.2.5
 - API de IA autenticada, cotas persistentes e indicador na sidebar.

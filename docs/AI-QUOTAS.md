@@ -1,10 +1,10 @@
-# Cotas de IA — v1.2.5
+# Cotas de IA — v1.3.0
 
 A rota POST /api/suggest exige uma sessão válida (getUser no servidor), rejeita usuários anônimos e mantém as validações de origem, formato e tamanho. Só após validar o pedido reserva uma tentativa pela função reserve_ai_request. Se a reserva não puder ser confirmada, não chama o provedor.
 
 ## Configuração
 
-Aplique a migração versionada se ela ainda não estiver no ambiente de destino. No projeto hospedado do BiblioQuant ela já foi aplicada. Crie uma secret key específica no painel Supabase (Settings > API Keys) e configure SUPABASE_SECRET_KEY em .env.local e nas variáveis de servidor da Vercel; nunca use NEXT_PUBLIC_ nem compartilhe a chave. Esta credencial é privilegiada e ignora RLS, por isso deve ficar restrita ao backend. Não substitua a publishable key existente. Mantenha OPENAI_API_KEY no servidor.
+Confira as migrações de reserva e snapshot descritas em [SUPABASE.md](SUPABASE.md). Aplique somente as pendentes no ambiente de destino. Crie uma secret key específica no painel Supabase (Settings > API Keys) e configure SUPABASE_SECRET_KEY em .env.local e nas variáveis de servidor da Vercel; nunca use NEXT_PUBLIC_ nem compartilhe a chave. Esta credencial é privilegiada e ignora RLS, por isso deve ficar restrita ao backend. Não substitua a publishable key existente. Mantenha OPENAI_API_KEY no servidor.
 
 ## Regras
 
@@ -24,6 +24,4 @@ As cotas são limites de solicitações, não de tokens ou de custo monetário. 
 
 ### Indicador de consumo
 
-A sidebar consulta `/api/ai/usage` com a sessão autenticada. O servidor usa a chave privada para consultar apenas os registros do usuário e o estado agregado do limite global. A leitura não reserva cota nem chama a OpenAI. O indicador atualiza após solicitações, ao retornar à aba e a cada 15 segundos enquanto visível. O relógio local monotônico é usado para exibir o tempo restante estimado; a decisão final continua sendo a reserva atômica no banco. O dia reinicia à meia-noite UTC (21h de Brasília). Falhas de leitura não são apresentadas como cota zero.
-
-The usage endpoint reads the server-only `get_ai_usage_snapshot` RPC using PostgreSQL time. The sidebar refreshes after each request, during pending requests, periodically and at the next rolling-window expiry.
+A sidebar consulta `/api/ai/usage` com a sessão autenticada. O servidor usa a chave privada para consultar apenas os registros do usuário e o estado agregado do limite global. A leitura não reserva cota nem chama a OpenAI. A rota consulta `get_ai_usage_snapshot` usando o horário do PostgreSQL. O indicador atualiza após solicitações, durante pedidos pendentes (eventos a cada segundo), ao retornar à aba, a cada 10 segundos enquanto visível e quando expira a próxima tentativa ou ocorre a renovação diária. O relógio local monotônico é usado para exibir o tempo restante estimado; a decisão final continua sendo a reserva atômica no banco. O dia reinicia à meia-noite UTC (21h de Brasília). Falhas de leitura não são apresentadas como cota zero.

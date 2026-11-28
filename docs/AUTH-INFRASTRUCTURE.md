@@ -1,9 +1,7 @@
 # Infraestrutura de autenticação SSR
 
-Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY em .env.local e no ambiente de deploy. Nunca use chaves secretas ou service_role nessas variáveis.
+Configure `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` em `.env.local` e na hospedagem. Nunca use chaves privadas nessas variáveis. O cliente privilegiado de cotas usa `SUPABASE_SECRET_KEY` exclusivamente no servidor.
 
-Os clientes são separados entre navegador e servidor. O proxy atualiza cookies nas futuras rotas autenticadas, repassando os cabeçalhos de cache da biblioteca. O endpoint GET /api/auth/status informa se a configuração é sintaticamente válida e se existe um usuário verificado com getUser. Uma resposta configured=true não comprova conectividade nem validade da chave sem uma sessão real.
+Os clientes de navegador e servidor são separados. `src/lib/supabase/session.ts` atualiza cookies pelo proxy com `getClaims`, preservando cabeçalhos de cache. A autorização no servidor usa `auth.getUser()`; não usa `getSession()` como prova de identidade. A página `/` é protegida e `/dashboard` redireciona para a ferramenta. As rotas `/api/suggest` e `/api/ai/usage` também verificam o usuário. RLS protege os projetos no acesso pelo navegador.
 
-Nesta etapa não há proteção do workspace legado nem da API de IA. Não há migração de dados locais. O login real e a proteção das rotas serão implementados antes de disponibilizar o workspace multiusuário. Não use getSession como autorização no servidor. A tipagem do banco será gerada do schema remoto antes dos repositórios de dados.
-
-Valide lint, testes e build. Com npm run dev, abra http://localhost:3000/api/auth/status. Sem login, espere configured=true e authenticated=false; sem configuração válida, espere HTTP 503. Teste de ponta a ponta depende da implementação de login.
+`GET /api/auth/status` informa configuração e autenticação; `configured=true` não comprova conectividade nem validade da chave. Sem sessão, espera-se `authenticated=false`; sem configuração válida, HTTP 503. Verifique login, logout, expiração da sessão e isolamento entre contas. Consulte [login e cadastro](AUTH-PAGES.md), [persistência](CLOUD-PERSISTENCE.md) e [validação](RELEASE-VALIDATION.md).
