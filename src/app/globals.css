@@ -607,11 +607,6 @@ fieldset {
   background: var(--bg);
 }
 
-.op {
-  color: var(--accent);
-  font-weight: 600;
-}
-
 .help summary {
   display: inline-flex;
   align-items: center;
@@ -663,11 +658,6 @@ fieldset {
   flex-wrap: wrap;
   gap: 10px;
   padding-top: 4px;
-}
-
-.help-stack {
-  display: grid;
-  gap: 6px;
 }
 
 .note {
@@ -734,12 +724,6 @@ fieldset {
   color: var(--text-subtle);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-}
-
-.concept-row-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .term-suggest {
