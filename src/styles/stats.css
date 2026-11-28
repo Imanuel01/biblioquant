@@ -1,0 +1,31 @@
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 32px;
+  padding: 4px 0 8px;
+}
+
+.stat {
+  display: grid;
+  gap: 2px;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.stat-label {
+  color: var(--text-subtle);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.stat-hint {
+  color: var(--text-subtle);
+  font-size: 0.6875rem;
+}
+
