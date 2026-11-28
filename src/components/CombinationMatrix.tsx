@@ -12,6 +12,7 @@ import {
   type Project,
   type SourceId,
 } from "@/lib/bibliometrics";
+import { downloadCombinationsDocx } from "@/lib/combinations-docx";
 import { downloadCombinationsXlsx } from "@/lib/combinations-xlsx";
 import { CheckIcon, ChevronDownIcon, CopyIcon, DownloadIcon } from "./icons";
 import { Callout, Help, Section } from "./ui";
@@ -25,7 +26,7 @@ type Props = {
 export function CombinationMatrix({ project, sourceIds, onCount }: Props) {
   const [copied, setCopied] = useState("");
   const [error, setError] = useState("");
-  const [downloading, setDownloading] = useState(false);
+  const [downloading, setDownloading] = useState<"xlsx" | "docx" | null>(null);
   // Linhas abertas ou fechadas pelo usuário. Todas começam fechadas.
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const selected = sources.filter((source) => sourceIds.includes(source.id));
@@ -43,15 +44,17 @@ export function CombinationMatrix({ project, sourceIds, onCount }: Props) {
     }
   }
 
-  async function download() {
-    setDownloading(true);
+  async function download(format: "xlsx" | "docx") {
+    setDownloading(format);
     try {
-      await downloadCombinationsXlsx(combinationsTable(project, sourceIds), project.title);
+      const table = combinationsTable(project, sourceIds);
+      if (format === "docx") await downloadCombinationsDocx(table);
+      else await downloadCombinationsXlsx(table, project.title);
       setError("");
     } catch {
-      setError("Não foi possível gerar a planilha. Tente novamente.");
+      setError("Não foi possível gerar o arquivo. Tente novamente.");
     } finally {
-      setDownloading(false);
+      setDownloading(null);
     }
   }
 
@@ -197,15 +200,24 @@ export function CombinationMatrix({ project, sourceIds, onCount }: Props) {
             </Callout>
           )}
 
-          <div className="export-actions">
+          <div className="export-actions academic-export-actions" aria-label="Exportação acadêmica">
             <button
-              className="btn btn-secondary"
+              className="btn btn-secondary academic-export-excel"
               type="button"
-              onClick={download}
-              disabled={downloading}
+              onClick={() => download("xlsx")}
+              disabled={downloading !== null}
             >
               <DownloadIcon />
-              {downloading ? "Gerando…" : "Baixar Excel"}
+              {downloading === "xlsx" ? "Gerando Excel…" : "Baixar Excel (.xlsx)"}
+            </button>
+            <button
+              className="btn btn-primary academic-export-word"
+              type="button"
+              onClick={() => download("docx")}
+              disabled={downloading !== null}
+            >
+              <DownloadIcon />
+              {downloading === "docx" ? "Gerando Word…" : "Baixar Word (.docx)"}
             </button>
           </div>
 

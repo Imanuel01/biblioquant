@@ -189,9 +189,14 @@ describe("teste de combinações", () => {
     expect(wos).toMatchObject({ value: 1234, type: Number, format: "#,##0" });
     expect(scopus.value).toBe("—");
 
-    const final = results.data[18] as { value: string; backgroundColor?: string }[];
+    const final = results.data[18] as { value: string; bottomBorderStyle?: string }[];
     expect(final[0].value).toBe("C1 + C2 + C3 + C4 (final)");
-    expect(final[0].backgroundColor).toBeDefined();
+    expect(final[0].bottomBorderStyle).toBe("thin");
+    for (const row of results.data.slice(3, 19)) {
+      for (const cell of row) {
+        expect(cell).toMatchObject({ topBorderStyle: "thin", bottomBorderStyle: "thin", leftBorderStyle: "thin", rightBorderStyle: "thin" });
+      }
+    }
 
     // Uma linha por combinação e base, com a célula da combinação mesclada entre as bases.
     expect(queries.data).toHaveLength(4 + 15 * 2);

@@ -9,3 +9,6 @@ describe('AI usage display', () => {
   it('signals global exhaustion', () => expect(summarizeAiUsage([],now,500).globalBlocked).toBe(true));
   it('calculates UTC day reset', () => expect(summarizeAiUsage([],now,0).dayResetMs).toBe(43200000));
 });
+
+it('refreshes when a partial rolling window loses its oldest request', () => expect(summarizeAiUsage([now-59000, now-1000], now, 2).nextExpiryMs).toBe(1000));
+it('does not schedule minute expiry for an empty rolling window', () => expect(summarizeAiUsage([now-60000], now, 1).nextExpiryMs).toBe(0));

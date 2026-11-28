@@ -25,3 +25,5 @@ As cotas são limites de solicitações, não de tokens ou de custo monetário. 
 ### Indicador de consumo
 
 A sidebar consulta `/api/ai/usage` com a sessão autenticada. O servidor usa a chave privada para consultar apenas os registros do usuário e o estado agregado do limite global. A leitura não reserva cota nem chama a OpenAI. O indicador atualiza após solicitações, ao retornar à aba e a cada 15 segundos enquanto visível. O relógio local monotônico é usado para exibir o tempo restante estimado; a decisão final continua sendo a reserva atômica no banco. O dia reinicia à meia-noite UTC (21h de Brasília). Falhas de leitura não são apresentadas como cota zero.
+
+The usage endpoint reads the server-only `get_ai_usage_snapshot` RPC using PostgreSQL time. The sidebar refreshes after each request, during pending requests, periodically and at the next rolling-window expiry.
