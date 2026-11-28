@@ -1,3 +1,4 @@
+import { AI_USAGE_CHANGED } from "./ai-usage";
 import type { SuggestRequest, SuggestResponse } from "./ai";
 
 export async function requestSuggestions(body: SuggestRequest): Promise<SuggestResponse> {
@@ -16,6 +17,8 @@ export async function requestSuggestions(body: SuggestRequest): Promise<SuggestR
       code: "network",
       message: "Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.",
     };
+  } finally {
+    if (typeof window !== "undefined") window.dispatchEvent(new Event(AI_USAGE_CHANGED));
   }
 }
 
