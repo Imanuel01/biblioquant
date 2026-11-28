@@ -6,9 +6,9 @@ Não publique segredos em commits, logs ou issues. Comunique problemas de segura
 
 - Supabase Auth com validação da sessão no servidor; RLS por proprietário em projetos e perfis.
 - `/api/suggest` exige usuário autenticado, valida origem, corpo e contrato Zod; reserva de cota atômica antes de chamar o provedor. Limites: 5/60 s, 30/dia por usuário, 500/dia global (UTC). Em falha da reserva, a IA não é chamada.
-- A tabela de cotas não possui acesso para anon/authenticated; a função SECURITY INVOKER é executável apenas pelo backend privilegiado. A ausência de políticas públicas nesta tabela é intencional.
+- A tabela de cotas não possui acesso para anon/authenticated; as funções `reserve_ai_request` e `get_ai_usage_snapshot` são SECURITY INVOKER, executáveis apenas pelo backend privilegiado. A ausência de políticas públicas nesta tabela é intencional.
 - Chaves de IA e `SUPABASE_SECRET_KEY` somente no servidor; a chave publicável não é secreta. Timeout de 30 s e bloqueio de redirecionamentos no provedor.
-- Limite de 20 arquivos RIS e 10 MiB por importação, validação de dados restaurados, revisões para conflitos e escape de fórmulas em CSV.
+- Limite de 20 arquivos RIS e 10 MiB por importação, validação de dados restaurados, revisões para conflitos e escape de fórmulas em CSV e células textuais explícitas na exportação Excel.
 - Cabeçalhos de segurança: nosniff, DENY, política de referência, restrição de câmera/microfone/geolocalização e CSP parcial.
 
 ## Riscos residuais

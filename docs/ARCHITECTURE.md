@@ -1,6 +1,6 @@
 # Arquitetura
 
-O BiblioQuant é uma aplicação Next.js (App Router) com interface React e TypeScript. O processamento bibliométrico e o estado do projeto ficam no navegador; a chamada à IA é intermediada pela rota de servidor `/api/suggest`.
+O BiblioQuant é uma aplicação Next.js (App Router) com interface React e TypeScript. O processamento bibliométrico e o estado ativo do projeto ficam no navegador, com persistência no Supabase; a chamada à IA é intermediada pela rota de servidor `/api/suggest`.
 
 ```mermaid
 flowchart TD
@@ -16,6 +16,9 @@ flowchart TD
     A --> R[POST /api/suggest]
     R --> V[Autenticação e validação]
     V --> Q[Reserva de cota no Supabase]
+    C --> M[AiUsageMeter]
+    M --> R2[GET /api/ai/usage]
+    R2 --> L
     Q --> O[openai.server.ts]
     O --> E[API Responses do provedor]
 ```
@@ -36,6 +39,8 @@ flowchart TD
 | `src/lib/bibliometrics/` | Tipos, constantes, busca, combinações, RIS, deduplicação, indicadores e CSV |
 | `src/lib/bibliometrics.ts` | Fachada de exportação para compatibilidade dos imports |
 | `src/lib/combinations-xlsx.ts` | Geração do Excel no navegador |
+| `src/lib/combinations-docx.ts` | Geração de tabela Word editável no navegador |
+| `src/components/AiUsageMeter.tsx`, `src/app/api/ai/usage/route.ts` | Indicador autenticado de consumo |
 | `src/lib/storage.ts` | Serialização, validação e migração |
 | `src/lib/wizard.ts` | Definição das etapas |
 | `src/lib/ai.ts` | Contratos Zod e higienização das sugestões |
