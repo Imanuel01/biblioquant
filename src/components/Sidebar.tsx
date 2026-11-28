@@ -1,3 +1,4 @@
+import { AiUsageMeter } from "./AiUsageMeter";
 import { PlusIcon } from "./icons";
 import { LogoMark } from "./illustrations";
 
@@ -51,6 +52,7 @@ export function Sidebar({ steps, step, furthest, onSelect, onNewProject, onProje
           <PlusIcon /> Novo projeto
         </button>
         <button className="btn btn-secondary btn-sm sidebar-new" type="button" onClick={onProjects}>Meus projetos</button>
+        <AiUsageMeter />
         <details className="workspace-account"><summary>Minha conta</summary><p>{email}</p><button className="btn btn-secondary btn-sm" type="button" onClick={onLogout} disabled={loggingOut}>{loggingOut ? "Saindo…" : "Sair da conta"}</button></details>
       </div>
     </aside>

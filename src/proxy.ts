@@ -7,5 +7,5 @@ export function proxy(request: NextRequest) {
 
 // Refresh authentication cookies for the workspace and auth routes.
 export const config = {
-  matcher: ['/', '/login', '/register', '/forgot-password', '/reset-password', '/auth/:path*', '/dashboard/:path*', '/projects/:path*', '/settings/:path*', '/api/auth/:path*'],
+  matcher: ['/', '/login', '/register', '/forgot-password', '/reset-password', '/auth/:path*', '/dashboard/:path*', '/projects/:path*', '/settings/:path*', '/api/auth/:path*', '/api/suggest', '/api/ai/usage'],
 };
