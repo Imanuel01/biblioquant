@@ -46,7 +46,7 @@ export function parseSaved(saved: string | undefined): Restored {
         ? (parsed.items.find((item) => item.id === parsed.activeId) ?? parsed.items[0])
         : null;
     const project = fromLibrary?.project ?? parsed.project;
-    if (!project) return blank;
+    if (!project) throw new Error("Projeto ausente");
     if (typeof project !== "object" || Array.isArray(project)) throw new Error("Projeto inválido");
     const restored = { ...blankProject, ...project };
     if (!projectSchema.safeParse(restored).success) throw new Error("Projeto inválido");

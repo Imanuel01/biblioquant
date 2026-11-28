@@ -2,21 +2,22 @@
 
 Comandos: `npm run lint`, `npm run test`, `npm run build`, `npm audit`, `npm audit --omit=dev`.
 
-## Suíte da v1.0.8
+## Suíte da v1.1.0 (quantidade prevista)
 
 | Arquivo | Casos | Escopo |
 |---|---:|---|
 | bibliometrics.test.ts | 22 | Strings, limites, combinações, planilha, RIS, duplicatas, série anual e CSV |
 | ai.test.ts | 8 | Validação e higienização |
-| storage.test.ts | 7 | Restauração, legado, índices e dados inválidos |
+| storage.test.ts | 10 | Restauração, legado, índices e dados inválidos |
 | request-security.test.ts | 6 | Limites, origem e leitura de corpo |
-| Total | 43 | Testes unitários |
+| Total | 46 | Testes unitários |
 
-O terminal da v1.0.8 registrou 43 testes aprovados, lint e build aprovados e zero vulnerabilidades reportadas pelo npm. Isso é uma observação daquela execução, não uma medição de cobertura percentual ou prova de segurança. O workflow CI proposto repete verificações sem chave real. Não há suíte E2E automatizada no código-base.
+O terminal da v1.0.8 registrou 43 testes aprovados, lint e build aprovados e zero vulnerabilidades reportadas pelo npm. Isso é uma observação daquela execução, não uma medição de cobertura percentual ou prova de segurança. O workflow CI configurado na v1.0.9 repete verificações sem chave real. Os três novos casos de restauração da v1.1.0 precisam ser executados para confirmar o total previsto. Não há suíte E2E automatizada no código-base.
 
 ## Regressão manual
 
 - Criar projeto, editar conceitos, navegar e restaurar após recarregar.
+- Em perfil de navegador descartável, simular dados inválidos; verificar que não são sobrescritos automaticamente e que cancelar o novo projeto mantém os dados.
 - Executar sugestões com chave configurada e verificar mensagem sem chave.
 - Conferir consultas para as três bases, omissões e contagens manuais.
 - Abrir Excel e CSV exportados; verificar texto e números.

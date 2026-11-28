@@ -1,5 +1,7 @@
 # BiblioQuant
 
+Versão do pacote: **1.1.0** (consolidação acadêmica).
+
 Aplicação web acadêmica para apoiar a construção de estratégias de busca e a análise bibliométrica quantitativa. O pesquisador mantém o controle das decisões; a ferramenta não consulta automaticamente as bases nem seleciona artigos por relevância.
 
 ## Fluxo de trabalho

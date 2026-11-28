@@ -114,7 +114,7 @@ export function SearchStep({
         {activeConcepts(project).length >= 4 && (
           <Callout tone="warning" role="note">
             Com {activeConcepts(project).length} conceitos é comum não haver resultados.
-            Desmarque o menos essencial.
+            Revise os termos ou remova o conceito menos essencial.
           </Callout>
         )}
       </section>
