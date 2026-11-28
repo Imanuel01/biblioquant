@@ -250,10 +250,6 @@ function fitToConnectorLimit(groups: string[][], limit: number) {
   };
 }
 
-export function buildSearch(project: Project, source: SourceId) {
-  return buildConceptSearch(activeConcepts(project), source);
-}
-
 export function buildConceptSearch(concepts: Concept[], source: SourceId) {
   let groups = concepts.map(conceptTerms);
   let omitted: string[] = [];
@@ -274,15 +270,6 @@ export function buildConceptSearch(concepts: Concept[], source: SourceId) {
     else if (source === "scopus") query = `TITLE-ABS-KEY(${expression})`;
   }
   return { query, omitted, limit };
-}
-
-export function createSearch(project: Project, source: SourceId) {
-  return buildSearch(project, source).query;
-}
-
-// Conta AND/OR/NOT fora de frases entre aspas.
-export function countConnectors(query: string) {
-  return (query.replace(/"[^"]*"/g, '""').match(/\b(AND|OR|NOT)\b/g) ?? []).length;
 }
 
 // Com n conceitos há 2^n - 1 combinações; acima de 5 (31 linhas por base) o teste fica impraticável.
