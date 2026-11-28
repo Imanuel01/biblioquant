@@ -209,6 +209,7 @@ export async function runSuggestion(
     response = await fetch(`${baseUrl}/responses`, {
       method: "POST",
       signal: controller.signal,
+      redirect: "error",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
         model,
@@ -234,8 +235,6 @@ export async function runSuggestion(
     console.error("[ai] falha de rede ao chamar o provedor");
     return failure("network");
   }
-  clearTimeout(timer);
-
   if (!response.ok) {
     // Registra só o status e o tipo do erro; nunca o corpo completo, a chave ou o texto do usuário.
     let detail = "";
@@ -243,7 +242,10 @@ export async function runSuggestion(
       const body = (await response.json()) as { error?: { code?: string; type?: string } };
       detail = body.error?.code ?? body.error?.type ?? "";
     } catch {
+      if (controller.signal.aborted) return failure("timeout");
       detail = "";
+    } finally {
+      clearTimeout(timer);
     }
     console.error(`[ai] provedor respondeu ${response.status} ${detail}`.trim());
     const code = statusToFailure(response.status);
@@ -255,7 +257,9 @@ export async function runSuggestion(
   try {
     data = upstreamSchema.parse(await response.json());
   } catch {
-    return failure("bad_output");
+    return failure(controller.signal.aborted ? "timeout" : "bad_output");
+  } finally {
+    clearTimeout(timer);
   }
   if (data.status && data.status !== "completed") return failure("bad_output");
 

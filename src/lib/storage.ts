@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { blankProject, STORAGE_KEY, type Project } from "./bibliometrics";
 import { LAST_STEP } from "./wizard";
 
@@ -12,6 +13,18 @@ export function readSaved() {
 }
 
 export type Restored = { project: Project; step: number; furthest: number; error: string };
+
+const strings = z.array(z.string());
+const projectSchema = z.object({
+  title: z.string(), question: z.string(),
+  sources: z.array(z.enum(["wos", "scopus", "scienceDirect"])),
+  concepts: z.array(z.object({ id: z.string(), label: z.string(), terms: z.string(), included: z.boolean().optional() })),
+  searchesConfirmed: z.boolean(),
+  records: z.array(z.object({ title: z.string(), authors: strings, year: z.string(), journal: z.string(), keywords: strings, doi: z.string() })),
+  importedFiles: strings,
+  aiLog: z.array(z.object({ id: z.string(), kind: z.enum(["concepts", "terms"]), input: z.string(), summary: z.string(), model: z.string(), at: z.string(), promptVersion: z.string() })),
+  hitCounts: z.record(z.string(), z.number().finite().nonnegative()),
+});
 
 export function parseSaved(saved: string | undefined): Restored {
   const blank = { project: blankProject, step: 0, furthest: 0, error: "" };
@@ -34,9 +47,12 @@ export function parseSaved(saved: string | undefined): Restored {
         : null;
     const project = fromLibrary?.project ?? parsed.project;
     if (!project) return blank;
+    if (typeof project !== "object" || Array.isArray(project)) throw new Error("Projeto inválido");
+    const restored = { ...blankProject, ...project };
+    if (!projectSchema.safeParse(restored).success) throw new Error("Projeto inválido");
     const step = clamp(fromLibrary?.step ?? parsed.step);
     return {
-      project: { ...blankProject, ...project },
+      project: restored,
       step,
       furthest: Math.max(step, clamp(fromLibrary?.furthest ?? parsed.furthest)),
       error: "",

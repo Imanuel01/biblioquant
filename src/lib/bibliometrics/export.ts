@@ -2,7 +2,7 @@ import type { BibliographicRecord } from "./types";
 
 // Evita que o Excel interprete células iniciadas por =, +, - ou @ como fórmulas.
 function safeCell(value: string) {
-  const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  const text = /^(?:[\t\r\n]|\s*[=+\-@＝＋－＠])/u.test(value) ? `'${value}` : value;
   return `"${text.replaceAll('"', '""')}"`;
 }
 
