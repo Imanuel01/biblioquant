@@ -27,3 +27,7 @@ describe("parseSaved", () => {
     expect(parseSaved("{")).toMatchObject({ project: blankProject, step: 0, furthest: 0, error: "Não foi possível restaurar o progresso salvo neste navegador." });
   });
 });
+
+it("rejeita projeto com campos corrompidos", () => {
+  expect(parseSaved(JSON.stringify({ project: { records: null } })).error).not.toBe("");
+});

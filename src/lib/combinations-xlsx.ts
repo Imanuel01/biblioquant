@@ -12,6 +12,7 @@ function header(value: string): CellObject {
   return {
     ...border,
     value,
+    type: String,
     fontWeight: "bold",
     textColor: "#FFFFFF",
     backgroundColor: NAVY,
@@ -25,6 +26,7 @@ function body(value: string, isFinal: boolean, extra: CellObject = {}): CellObje
   return {
     ...border,
     value,
+    type: String,
     alignVertical: "center",
     wrap: true,
     ...(isFinal ? { backgroundColor: FINAL_FILL, fontWeight: "bold" } : {}),
@@ -45,8 +47,8 @@ function count(value: number | null, isFinal: boolean): CellObject {
 function titleRows(title: string, subtitle: string, width: number): Row[] {
   const fill = (cell: CellObject): Row => [cell, ...Array<null>(width - 1).fill(null)];
   return [
-    fill({ value: title, fontWeight: "bold", fontSize: 14, textColor: NAVY, columnSpan: width }),
-    fill({ value: subtitle, fontStyle: "italic", textColor: MUTED, columnSpan: width }),
+    fill({ type: String, value: title, fontWeight: "bold", fontSize: 14, textColor: NAVY, columnSpan: width }),
+    fill({ type: String, value: subtitle, fontStyle: "italic", textColor: MUTED, columnSpan: width }),
     [],
   ];
 }
