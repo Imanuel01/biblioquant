@@ -10,23 +10,19 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.3",
     "geist": "^1.9.2",
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "recharts": "^3.10.1",
     "write-excel-file": "^4.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.0",
     "@types/node": "^24.19.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
-    "prisma": "^6.19.3",
     "typescript": "^5",
     "vitest": "^5.1.0"
   }
