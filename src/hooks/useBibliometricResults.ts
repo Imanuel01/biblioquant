@@ -18,7 +18,7 @@ export function useBibliometricResults(project: Project) {
     [uniqueRecords],
   );
   const authorTotal = useMemo(
-    () => new Set(uniqueRecords.flatMap((record) => record.authors)).size,
+    () => new Set(uniqueRecords.flatMap((record) => record.authors.map((author) => author.trim()).filter(Boolean))).size,
     [uniqueRecords],
   );
   const yearsWithRecords = yearCounts.filter(([, count]) => count > 0).length;

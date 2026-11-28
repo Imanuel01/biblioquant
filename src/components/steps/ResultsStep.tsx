@@ -63,6 +63,7 @@ export function ResultsStep({
         </div>
       ) : (
         <>
+          <p className="no-data">Indicadores descritivos dos registros únicos importados. Campos ausentes não entram nas respectivas contagens; variantes de nomes não são unificadas.</p>
           <YearChart series={yearCounts} />
           <div className="chart-grid">
             <BarList id="authors-heading" title="Autores" values={authorCounts} />

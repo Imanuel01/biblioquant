@@ -18,6 +18,7 @@ export function summarizeAiUsage(timestamps: number[], now: number, globalUsed: 
     dayUsed, dayLimit: AI_DAY_LIMIT, minuteUsed, minuteLimit: AI_MINUTE_LIMIT,
     globalBlocked: globalUsed >= AI_GLOBAL_LIMIT,
     minuteRetryMs: minuteUsed >= AI_MINUTE_LIMIT ? Math.max(0, recent[minuteUsed - AI_MINUTE_LIMIT] + MINUTE_MS - now) : 0,
+    nextExpiryMs: recent.length ? Math.max(1, recent[0] + MINUTE_MS - now) : 0,
     dayResetMs: dayStart + DAY_MS - now,
   };
 }

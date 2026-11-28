@@ -8,12 +8,15 @@ flowchart TD
     P --> C[Componentes das cinco etapas]
     P --> H[Hooks React]
     H --> B[Núcleo bibliométrico]
-    H --> S[storage.ts]
-    S --> L[(localStorage)]
+    H --> W[ProjectWorkspace]
+    W --> S[CloudProjects]
+    S --> L[(Supabase PostgreSQL / RLS)]
+    W --> D[sessionStorage: rascunho]
     C --> A[ai-client.ts]
     A --> R[POST /api/suggest]
-    R --> V[Validação e limites]
-    V --> O[openai.server.ts]
+    R --> V[Autenticação e validação]
+    V --> Q[Reserva de cota no Supabase]
+    Q --> O[openai.server.ts]
     O --> E[API Responses do provedor]
 ```
 
@@ -26,7 +29,9 @@ flowchart TD
 | `src/components/` | Matriz, assistentes, gráficos e elementos comuns |
 | `src/hooks/useProject.ts` | Alterações do projeto, conceitos e importação |
 | `src/hooks/useWizard.ts` | Navegação, validação e foco |
-| `src/hooks/useProjectStorage.ts` | Leitura inicial e persistência |
+| `src/components/ProjectWorkspace.tsx` | Biblioteca autenticada, autosave e recuperação |
+| `src/lib/cloud-projects.ts` | Repositório Supabase e controle de revisões |
+| `src/lib/ai-quota.server.ts` | Reserva de cota no servidor |
 | `src/hooks/useBibliometricResults.ts` | Indicadores derivados dos registros deduplicados |
 | `src/lib/bibliometrics/` | Tipos, constantes, busca, combinações, RIS, deduplicação, indicadores e CSV |
 | `src/lib/bibliometrics.ts` | Fachada de exportação para compatibilidade dos imports |
@@ -39,4 +44,4 @@ flowchart TD
 
 ## Decisões e limites
 
-Não há banco de dados remoto, autenticação ou integração automatizada com as bases científicas. O estado React é centralizado pelos hooks, não por uma biblioteca externa. O núcleo científico não depende da interface. As buscas são executadas manualmente pelo pesquisador fora da aplicação. O diagrama mostra responsabilidades lógicas, não uma infraestrutura distribuída.
+Há autenticação Supabase e armazenamento remoto por conta. Não há integração automatizada com as bases científicas. O estado React é centralizado pelos hooks, não por uma biblioteca externa. O núcleo científico não depende da interface. As buscas são executadas manualmente pelo pesquisador fora da aplicação. O diagrama mostra responsabilidades lógicas, não uma infraestrutura distribuída.

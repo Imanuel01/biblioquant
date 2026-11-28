@@ -2,7 +2,7 @@
 
 Comandos: `npm run lint`, `npm run test`, `npm run build`, `npm audit`, `npm audit --omit=dev`.
 
-## Suíte da v1.1.0 (quantidade prevista)
+## Referência histórica da v1.1.0
 
 | Arquivo | Casos | Escopo |
 |---|---:|---|
@@ -26,3 +26,7 @@ O terminal da v1.0.8 registrou 43 testes aprovados, lint e build aprovados e zer
 - Conferir cabeçalhos e comportamento da API na hospedagem, sem gerar carga abusiva.
 
 Registre versão, ambiente, data, entrada, resultado esperado, resultado observado e evidências. Testes unitários não substituem avaliação de usabilidade por participantes, nem comprovam a correção das contagens externas.
+
+## Release 1.3.0
+
+A v1.2.5 contém 104 casos previstos, dos quais 98 tiveram saída de terminal apresentada antes da adição do indicador. A revisão inclui seis regressões adicionais em bibliometria (110 previstos). Execute a suíte completa e registre o total real. Consulte [roteiro de validação](RELEASE-VALIDATION.md). Não existe suíte E2E automatizada nesta revisão.
