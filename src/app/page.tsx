@@ -11,18 +11,14 @@ import {
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
-  DownloadIcon,
-  FileIcon,
-  PlusIcon,
-  TrashIcon,
-  UploadIcon,
 } from "@/components/icons";
-import { AiAssistant } from "@/components/AiAssistant";
-import { CombinationMatrix } from "@/components/CombinationMatrix";
-import { ConceptTermSuggest } from "@/components/ConceptTermSuggest";
 import { Sidebar } from "@/components/Sidebar";
-import { BarList, YearChart } from "@/components/charts";
-import { Callout, CheckBox, Help, Section, Stat } from "@/components/ui";
+import { Callout } from "@/components/ui";
+import { ProjectStep } from "@/components/steps/ProjectStep";
+import { SearchStep } from "@/components/steps/SearchStep";
+import { SourcesStep } from "@/components/steps/SourcesStep";
+import { ImportStep } from "@/components/steps/ImportStep";
+import { ResultsStep } from "@/components/steps/ResultsStep";
 import type { AiRun, SuggestedConcept } from "@/lib/ai";
 import {
   BibliographicRecord,
@@ -33,7 +29,6 @@ import {
   countBy,
   dedupe,
   activeConcepts,
-  recordKey,
   recordsFromRis,
   sources,
   toCsv,
@@ -410,345 +405,58 @@ function Guide({ saved }: { saved: string | undefined }) {
 
             <div className="step-body" key={step}>
               {step === 0 && (
-                <div className="stack">
-                  <div className="field">
-                    <label htmlFor="project-title">Nome</label>
-                    <input
-                      id="project-title"
-                      className="input"
-                      value={project.title}
-                      onChange={(event) => updateProject("title", event.target.value)}
-                      placeholder="Ex.: Inteligência artificial na educação"
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="research-question">Pergunta de pesquisa</label>
-                    <textarea
-                      id="research-question"
-                      className="input textarea"
-                      rows={3}
-                      value={project.question}
-                      onChange={(event) => updateProject("question", event.target.value)}
-                      placeholder="Ex.: Como a inteligência artificial generativa tem sido usada no ensino superior?"
-                    />
-                  </div>
-                  <fieldset className="field">
-                    <legend>Bases</legend>
-                    <div className="chip-toggles">
-                      {sources.map((source) => {
-                        const checked = project.sources.includes(source.id);
-                        return (
-                          <label className={`chip-toggle${checked ? " is-checked" : ""}`} key={source.id}>
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleSource(source.id)}
-                            />
-                            <CheckBox />
-                            {source.label}
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
-                </div>
+                <ProjectStep
+                  project={project}
+                  updateProject={updateProject}
+                  toggleSource={toggleSource}
+                />
               )}
 
               {step === 1 && (
-                <div className="stack">
-                  <AiAssistant
-                    question={project.question}
-                    onRun={logAiRun}
-                    onAdd={addSuggestedConcepts}
-                  />
-
-                  <section className="concepts-panel" aria-labelledby="concepts-heading">
-                    <div className="concepts-panel-head">
-                      <div>
-                        <h2 id="concepts-heading">Seus conceitos</h2>
-                        <p className="field-hint">
-                          O que entra na consulta. Edite ou remova antes de continuar.
-                        </p>
-                      </div>
-                      <button className="btn btn-secondary btn-sm" type="button" onClick={addConcept}>
-                        <PlusIcon /> Adicionar
-                      </button>
-                    </div>
-
-                    <div className="concept-list">
-                      {project.concepts.map((concept, index) => {
-                        return (
-                          <section
-                            className="concept-row"
-                            key={concept.id}
-                            aria-labelledby={`heading-${concept.id}`}
-                          >
-                            <div className="concept-row-head">
-                              <h3 id={`heading-${concept.id}`}>
-                                <span className="concept-index" aria-hidden="true">
-                                  {index + 1}
-                                </span>
-                                Conceito {index + 1}
-                              </h3>
-                              {project.concepts.length > 1 && (
-                                <button
-                                  className="btn btn-ghost btn-sm icon-btn is-danger"
-                                  type="button"
-                                  onClick={() => removeConcept(concept.id)}
-                                  aria-label={`Remover conceito ${index + 1}`}
-                                  title="Remover"
-                                >
-                                  <TrashIcon />
-                                </button>
-                              )}
-                            </div>
-                            <div className="field">
-                              <label htmlFor={`concept-label-${concept.id}`}>Nome</label>
-                              <input
-                                id={`concept-label-${concept.id}`}
-                                className="input"
-                                value={concept.label}
-                                onChange={(event) =>
-                                  updateConcept(concept.id, "label", event.target.value)
-                                }
-                                placeholder="Ex.: Inteligência artificial"
-                              />
-                            </div>
-                            <div className="field">
-                              <label htmlFor={`concept-terms-${concept.id}`}>Termos</label>
-                              <textarea
-                                id={`concept-terms-${concept.id}`}
-                                className="input textarea"
-                                rows={2}
-                                value={concept.terms}
-                                onChange={(event) =>
-                                  updateConcept(concept.id, "terms", event.target.value)
-                                }
-                                placeholder="artificial intelligence; generative AI; machine learning"
-                              />
-                            </div>
-                            <ConceptTermSuggest
-                              question={project.question}
-                              label={concept.label}
-                              terms={concept.terms}
-                              onAddTerm={(term) => appendTerm(concept.id, term)}
-                              onRun={logAiRun}
-                            />
-                          </section>
-                        );
-                      })}
-                    </div>
-
-                    {activeConcepts(project).length >= 4 && (
-                      <Callout tone="warning" role="note">
-                        Com {activeConcepts(project).length} conceitos é comum não haver resultados.
-                        Desmarque o menos essencial.
-                      </Callout>
-                    )}
-                  </section>
-                </div>
+                <SearchStep
+                  project={project}
+                  logAiRun={logAiRun}
+                  addSuggestedConcepts={addSuggestedConcepts}
+                  addConcept={addConcept}
+                  removeConcept={removeConcept}
+                  updateConcept={updateConcept}
+                  appendTerm={appendTerm}
+                />
               )}
 
               {step === 2 && (
-                <div className="stack">
-                  <CombinationMatrix
-                    project={project}
-                    sourceIds={project.sources}
-                    onCount={setHitCount}
-                  />
-
-                  <label className={`confirm-row${project.searchesConfirmed ? " is-checked" : ""}`}>
-                    <input
-                      type="checkbox"
-                      checked={project.searchesConfirmed}
-                      onChange={(event) => updateProject("searchesConfirmed", event.target.checked)}
-                    />
-                    <CheckBox />
-                    <span>Já fiz as buscas e baixei os resultados</span>
-                  </label>
-                </div>
+                <SourcesStep
+                  project={project}
+                  setHitCount={setHitCount}
+                  updateProject={updateProject}
+                />
               )}
 
               {step === 3 && (
-                <div className="stack">
-                  <Help summary="Como exportar em RIS">
-                    <ul>
-                      {selectedSources.map((source) => (
-                        <li key={source.id}>
-                          <b>{source.label}:</b> {source.exportHint}
-                        </li>
-                      ))}
-                    </ul>
-                  </Help>
-
-                  <label className="dropzone">
-                    <input
-                      type="file"
-                      accept=".ris,application/x-research-info-systems"
-                      multiple
-                      onChange={importFiles}
-                    />
-                    <UploadIcon />
-                    <strong>Arquivos .ris</strong>
-                    <span>Clique ou arraste. Vários arquivos ok.</span>
-                  </label>
-
-                  <Help summary="Campos lidos e duplicatas">
-                    <ul>
-                      <li>
-                        <b>Lido:</b> título, autores, ano, periódico, palavras-chave e DOI.
-                      </li>
-                      <li>
-                        <b>Duplicatas:</b> DOI; sem DOI, título + ano + primeiro autor.
-                      </li>
-                    </ul>
-                  </Help>
-
-                  {project.importedFiles.length > 0 && (
-                    <Section id="import-summary-heading" title="Importação">
-                      <div className="stats">
-                        <Stat
-                          value={project.records.length}
-                          label={plural(project.records.length, "lido", "lidos")}
-                        />
-                        <Stat
-                          value={uniqueRecords.length}
-                          label={plural(uniqueRecords.length, "único", "únicos")}
-                        />
-                        <Stat
-                          value={duplicateCount}
-                          label={plural(duplicateCount, "duplicata", "duplicatas")}
-                        />
-                      </div>
-                      <ul className="file-list">
-                        {project.importedFiles.map((name) => (
-                          <li key={name}>
-                            <FileIcon /> {name}
-                          </li>
-                        ))}
-                      </ul>
-                    </Section>
-                  )}
-
-                  {uniqueRecords.length > 0 && (
-                    <Section id="records-heading" title="Primeiros registros">
-                      <div
-                        className="table-wrap"
-                        tabIndex={0}
-                        role="region"
-                        aria-label="Tabela com os primeiros registros"
-                      >
-                        <table className="data-table">
-                          <thead>
-                            <tr>
-                              <th scope="col">Título</th>
-                              <th scope="col">Ano</th>
-                              <th scope="col">Autores</th>
-                              <th scope="col">DOI</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {uniqueRecords.slice(0, 5).map((record, index) => (
-                              <tr key={`${recordKey(record)}-${index}`}>
-                                <td>{record.title}</td>
-                                <td>{record.year || "—"}</td>
-                                <td>{record.authors.join(", ") || "—"}</td>
-                                <td>{record.doi || "—"}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </Section>
-                  )}
-                </div>
+                <ImportStep
+                  project={project}
+                  selectedSources={selectedSources}
+                  importFiles={importFiles}
+                  uniqueRecords={uniqueRecords}
+                  duplicateCount={duplicateCount}
+                />
               )}
 
               {step === 4 && (
-                <div className="stack">
-                  <div className="stats">
-                    <Stat
-                      value={uniqueRecords.length}
-                      label={plural(uniqueRecords.length, "único", "únicos")}
-                    />
-                    <Stat
-                      value={duplicateCount}
-                      label={plural(duplicateCount, "duplicata", "duplicatas")}
-                    />
-                    <Stat
-                      value={yearsWithRecords}
-                      label={plural(yearsWithRecords, "ano", "anos")}
-                    />
-                    <Stat value={authorTotal} label={plural(authorTotal, "autor", "autores")} />
-                  </div>
-
-                  {uniqueRecords.length === 0 ? (
-                    <div className="empty">
-                      <strong>Nenhum registro para analisar.</strong>
-                      <button className="btn btn-secondary" type="button" onClick={() => goTo(3)}>
-                        Ir para importação
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <YearChart series={yearCounts} />
-                      <div className="chart-grid">
-                        <BarList id="authors-heading" title="Autores" values={authorCounts} />
-                        <BarList id="journals-heading" title="Periódicos" values={journalCounts} />
-                        <BarList id="keywords-heading" title="Palavras-chave" values={keywordCounts} />
-                      </div>
-                      <button
-                        className="btn btn-secondary"
-                        type="button"
-                        onClick={() => downloadCsv(uniqueRecords)}
-                      >
-                        <DownloadIcon /> Baixar CSV
-                      </button>
-                    </>
-                  )}
-
-                  <Section id="summary-heading" title="Resumo">
-                    <dl className="summary">
-                      <div>
-                        <dt>Projeto</dt>
-                        <dd>{project.title || "Sem nome"}</dd>
-                      </div>
-                      <div>
-                        <dt>Pergunta</dt>
-                        <dd>{project.question || "Não informada"}</dd>
-                      </div>
-                      <div>
-                        <dt>Bases</dt>
-                        <dd>
-                          {selectedSources.map((source) => source.label).join(", ") ||
-                            "Nenhuma selecionada"}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Arquivos</dt>
-                        <dd>{project.importedFiles.join(", ") || "Nenhum"}</dd>
-                      </div>
-                      <div>
-                        <dt>IA</dt>
-                        <dd>
-                          {project.aiLog.length === 0 ? (
-                            "Nenhuma sugestão solicitada."
-                          ) : (
-                            <ul className="ai-log">
-                              {project.aiLog.map((run) => (
-                                <li key={run.id}>
-                                  {new Date(run.at).toLocaleString("pt-BR")} ·{" "}
-                                  {run.kind === "concepts" ? "conceitos" : "termos"} · {run.model}:{" "}
-                                  {run.summary}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </dd>
-                      </div>
-                    </dl>
-                  </Section>
-                </div>
+                <ResultsStep
+                  project={project}
+                  selectedSources={selectedSources}
+                  uniqueRecords={uniqueRecords}
+                  duplicateCount={duplicateCount}
+                  yearsWithRecords={yearsWithRecords}
+                  authorTotal={authorTotal}
+                  yearCounts={yearCounts}
+                  authorCounts={authorCounts}
+                  journalCounts={journalCounts}
+                  keywordCounts={keywordCounts}
+                  goTo={goTo}
+                  downloadCsv={downloadCsv}
+                />
               )}
             </div>
           </main>
