@@ -111,3 +111,4 @@
   .sidebar-footer .sidebar-new { width: auto; }
   .workspace-account { margin-left: auto; }
 }
+.cloud-status { font-size: .75rem; color: var(--text-muted); margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
