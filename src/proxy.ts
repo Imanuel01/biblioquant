@@ -5,7 +5,7 @@ export function proxy(request: NextRequest) {
   return updateSession(request);
 }
 
-// Existing public workspace stays unchanged until cloud persistence is ready.
+// Refresh authentication cookies for the workspace and auth routes.
 export const config = {
-  matcher: ['/login', '/register', '/forgot-password', '/reset-password', '/auth/:path*', '/dashboard/:path*', '/projects/:path*', '/settings/:path*', '/api/auth/:path*'],
+  matcher: ['/', '/login', '/register', '/forgot-password', '/reset-password', '/auth/:path*', '/dashboard/:path*', '/projects/:path*', '/settings/:path*', '/api/auth/:path*'],
 };

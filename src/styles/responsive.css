@@ -106,3 +106,7 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (max-width: 960px) {
+  .sidebar { grid-template-areas: "brand" "steps" "footer"; }
+}
