@@ -1,51 +1,55 @@
 # BiblioQuant
 
-Aplicação web que guia a construção de estratégias de busca e a análise bibliométrica quantitativa
-(Next.js + TypeScript). As etapas são: projeto, estratégia de busca, pesquisa nas bases, importação dos
-resultados e análise.
+Aplicação web acadêmica para apoiar a construção de estratégias de busca e a análise bibliométrica quantitativa. O pesquisador mantém o controle das decisões; a ferramenta não consulta automaticamente as bases nem seleciona artigos por relevância.
 
-## Como rodar
+## Fluxo de trabalho
 
-```bash
-npm install
-npm run dev      # http://localhost:3000
-npm test         # testes unitários (Vitest)
-npm run lint
-npm run build
+1. **Projeto:** informe nome, pergunta e bases (Web of Science, Scopus e ScienceDirect).
+2. **Busca:** organize conceitos e termos em inglês; use sugestões opcionais de IA.
+3. **Bases:** copie as consultas, execute-as nas plataformas externas, anote as contagens e exporte a matriz em Excel.
+4. **Importação:** importe os resultados em RIS; confira registros e duplicatas.
+5. **Resultados:** examine indicadores descritivos e exporte os registros únicos em CSV.
+
+## Instalação
+
+Ambiente recomendado: Node.js 22 e npm. Na raiz do repositório:
+
+```sh
+npm ci
+npm run dev
 ```
 
-## Configuração da IA (OpenAI)
+Abra http://localhost:3000. Para testar a importação, use `examples/exemplo.ris`.
 
-O assistente sugere conceitos e termos de busca a partir da pergunta de pesquisa. A chamada é feita
-apenas no servidor (`src/app/api/suggest/route.ts`); a chave nunca vai para o navegador.
+### IA opcional
 
-1. Copie `.env.example` para `.env.local`.
-2. Preencha `OPENAI_API_KEY`. Opcionalmente defina `OPENAI_MODEL` (padrão: `gpt-6-luna`).
-3. Reinicie o `npm run dev` se ele já estiver rodando.
+Copie `.env.example` para `.env.local` e configure `OPENAI_API_KEY` no servidor. `OPENAI_MODEL` e `OPENAI_BASE_URL` são opcionais. O modelo padrão configurado no código é `gpt-6-luna`; confirme que o modelo escolhido está disponível para sua conta. Sem chave, as etapas manuais continuam disponíveis. Nunca publique credenciais. Veja [integração de IA](docs/AI.md).
 
-Sem a chave, o recurso exibe uma mensagem clara e o restante do site funciona normalmente.
+### Verificações
 
-### Como a IA é usada
+```sh
+npm run lint
+npm run test
+npm run build
+npm audit
+npm audit --omit=dev
+npm run start
+```
 
-- A IA **apenas sugere** conceitos e termos. Nada entra no projeto sem o clique do pesquisador, e tudo
-  continua editável.
-- A sintaxe de cada base (`TS=`, `TITLE-ABS-KEY`, aspas, `AND`/`OR`) é montada por regras do sistema
-  (`createSearch` em `src/lib/bibliometrics.ts`), não pelo modelo.
-- As respostas usam saída estruturada (JSON Schema) e são validadas e higienizadas
-  (`src/lib/ai.ts`): aspas, parênteses, curingas, etiquetas de campo e operadores soltos são removidos.
-- Enviamos ao provedor apenas a pergunta de pesquisa (e, nas sugestões de termos, o nome e os termos do
-  conceito). Os registros importados nunca saem do navegador. As requisições usam `store: false`.
-- Cada uso é registrado no projeto (data, modelo, versão do prompt, entrada e resumo) e aparece na etapa
-  de resultados, para documentar o processo no trabalho. A versão do prompt é `PROMPT_VERSION` em
-  `src/lib/ai.ts`; altere-a sempre que mudar as instruções em `src/lib/openai.server.ts`.
-- Há um limitador simples em memória (20 requisições por 10 minutos por IP). Para produção com várias
-  instâncias, use um armazenamento compartilhado.
+O último comando serve o build de produção. O projeto utiliza Next.js, React, TypeScript, Zod, Vitest e write-excel-file.
 
-## Estrutura
+## Documentação
 
-- `src/app/page.tsx`: fluxo guiado.
-- `src/lib/bibliometrics.ts`: leitura de arquivos RIS, deduplicação, consultas e indicadores.
-- `src/lib/ai.ts`, `src/lib/openai.server.ts`: validação, prompts e chamada ao provedor.
-- `src/components/`: ícones, ilustrações e componentes do assistente de IA.
+- [Arquitetura](docs/ARCHITECTURE.md)
+- [Algoritmos bibliométricos](docs/BIBLIOMETRICS.md)
+- [Integração com IA](docs/AI.md)
+- [Modelo de dados](docs/DATA-MODEL.md)
+- [Testes](docs/TESTING.md)
+- [Publicação](docs/DEPLOYMENT.md)
+- [Segurança](SECURITY.md)
+- [Contribuição](CONTRIBUTING.md)
+- [Histórico](CHANGELOG.md)
 
-Os dados do projeto ficam salvos apenas no navegador (`localStorage`).
+## Dados e limitações
+
+O projeto é armazenado no localStorage do navegador, sem sincronização entre dispositivos. Registros RIS são processados localmente; a pergunta e os dados do conceito necessários à sugestão são enviados ao provedor de IA quando solicitados. Contagens das bases são inseridas manualmente. Resultados dependem dos filtros e da data de consulta escolhidos pelo pesquisador. A ferramenta não substitui avaliação metodológica ou acesso às bases.
