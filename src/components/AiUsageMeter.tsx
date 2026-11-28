@@ -13,8 +13,9 @@ export function AiUsageMeter() {
     let active = true;
     let controller: AbortController | undefined;
     let expiry: ReturnType<typeof setTimeout> | undefined;
+    let queued = false;
     async function refresh() {
-      controller?.abort();
+      if (controller) { queued = true; return; }
       const request = new AbortController();
       controller = request;
       try {
@@ -28,14 +29,17 @@ export function AiUsageMeter() {
         setSeconds(Math.ceil(usage.minuteRetryMs / 1000));
         setFailed(false);
         clearTimeout(expiry);
-        const delays = [usage.dayResetMs, usage.minuteRetryMs].filter(n => n > 0);
+        const delays = [usage.dayResetMs, usage.nextExpiryMs].filter(n => n > 0);
         if (delays.length) expiry = setTimeout(() => void refresh(), Math.min(...delays) + 250);
       } catch {
         if (active && !request.signal.aborted) { setFailed(true); setSnapshot(null); }
+      } finally {
+        controller = undefined;
+        if (active && queued) { queued = false; void refresh(); }
       }
     }
     void refresh();
-    const poll = setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 15000);
+    const poll = setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 10000);
     const onVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
     const onChange = () => void refresh();
     document.addEventListener('visibilitychange', onVisible);

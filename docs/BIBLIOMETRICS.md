@@ -16,7 +16,7 @@ Web of Science recebe `TS=(...)`; Scopus recebe `TITLE-ABS-KEY(...)`; ScienceDir
 
 ## RIS
 
-`ris.ts` interpreta blocos TY/ER, aceita continuação de linhas e descarta registros sem título. Campos: TI/T1 (título), AU/A1 (autores), PY/Y1/DA (ano), T2/JF/JO/JA (periódico), KW (palavras-chave), DO ou URL de DOI em UR. Anos reconhecidos pelo parser pertencem a 1900–2099. Remove prefixos de DOI. A importação aceita até 20 arquivos e 10 MiB por operação, não por projeto.
+`ris.ts` interpreta blocos TY/ER, aceita continuação de linhas e descarta registros sem título, informando o total ignorado na importação. Campos: TI/T1 (título), AU/A1 (autores), PY/Y1/DA (ano), T2/JF/JO/JA (periódico), KW (palavras-chave), DO ou URL de DOI em UR. Anos reconhecidos pelo parser pertencem a 1900–2099. Remove prefixos de DOI. A importação aceita até 20 arquivos e 10 MiB por operação, não por projeto.
 
 ## Deduplicação
 
@@ -24,7 +24,7 @@ Web of Science recebe `TS=(...)`; Scopus recebe `TITLE-ABS-KEY(...)`; ScienceDir
 
 ## Indicadores e exportações
 
-A partir dos registros únicos: quantidade de registros e duplicatas, autores distintos, anos com registros e frequência de autores, periódicos e palavras-chave. `countBy` conta ocorrências não vazias, ordena por frequência decrescente (desempate alfabético) e retorna seis itens por padrão. `yearSeries` preenche lacunas com zero, exceto quando a amplitude excede 40 anos. Não há cálculo de índice h, redes de coautoria ou análise de citações.
+A partir dos registros únicos: quantidade de registros e duplicatas, autores distintos, anos com registros e frequência de autores, periódicos e palavras-chave. `countBy` conta cada valor textual não vazio uma vez por publicação (após remover espaços nas extremidades), ordena por frequência decrescente (desempate alfabético) e retorna seis itens por padrão. `yearSeries` preenche lacunas com zero, exceto quando a amplitude excede 40 anos. Variações de caixa, grafia, abreviações e homônimos não são reconciliados; não equivale a desambiguação de autores. Anos fora de 1900–2099 são ignorados na série. Não há cálculo de índice h, redes de coautoria ou análise de citações.
 
 Excel: planilhas Resultados e Consultas com contagens anotadas e strings. CSV: título, autores, ano, periódico, palavras-chave e DOI dos registros únicos. A exportação não é um backup integral do projeto.
 

@@ -1,18 +1,20 @@
 # Segurança
 
-Não publique segredos em commits, logs ou issues. Comunique problemas de segurança em canal privado ao responsável pelo projeto; evite divulgar credenciais ou dados de participantes. Revogue e substitua chaves expostas.
+Não publique segredos em commits, logs ou issues. Comunique problemas de segurança em canal privado ao responsável pelo projeto. Revogue e substitua credenciais expostas.
 
-## Controles implementados na v1.0.8
+## Controles atuais
 
-- Chave de IA no servidor; `.env.local` não versionado. Validação Zod, Content-Type, origem, tamanho de corpo e respostas estruturadas.
-- Limites em memória: 20 solicitações por chave de cliente e 100 totais por instância por janela de dez minutos. Identificação por primeiro valor de x-forwarded-for ou fallback local.
-- Timeout de 30 s e bloqueio de redirecionamentos no provedor.
-- RIS limitado a 20 arquivos e 10 MiB por operação; validação estrutural de dados locais.
-- Escape de CSV para reduzir interpretação de fórmulas; principais células de texto no Excel tipadas como String.
-- Cabeçalhos: nosniff, DENY, strict-origin-when-cross-origin, restrições de câmera/microfone/geolocalização e CSP com frame-ancestors, object-src e base-uri. X-Powered-By desativado.
+- Supabase Auth com validação da sessão no servidor; RLS por proprietário em projetos e perfis.
+- `/api/suggest` exige usuário autenticado, valida origem, corpo e contrato Zod; reserva de cota atômica antes de chamar o provedor. Limites: 5/60 s, 30/dia por usuário, 500/dia global (UTC). Em falha da reserva, a IA não é chamada.
+- A tabela de cotas não possui acesso para anon/authenticated; a função SECURITY INVOKER é executável apenas pelo backend privilegiado. A ausência de políticas públicas nesta tabela é intencional.
+- Chaves de IA e `SUPABASE_SECRET_KEY` somente no servidor; a chave publicável não é secreta. Timeout de 30 s e bloqueio de redirecionamentos no provedor.
+- Limite de 20 arquivos RIS e 10 MiB por importação, validação de dados restaurados, revisões para conflitos e escape de fórmulas em CSV.
+- Cabeçalhos de segurança: nosniff, DENY, política de referência, restrição de câmera/microfone/geolocalização e CSP parcial.
 
 ## Riscos residuais
 
-Não há autenticação obrigatória, contador distribuído ou garantia de confiança no cabeçalho de IP. Ausência de Origin é aceita; clientes não navegador podem acessar a rota. Limites reiniciam entre instâncias e não são um teto de gastos. Antes de exposição pública com chave própria, implante controle de acesso, limitação compartilhada e controles de consumo. CSP é parcial, sem restrição explícita de scripts. LocalStorage é acessível a scripts da mesma origem e não é backup; na v1.1.0, uma falha de restauração suspende o salvamento automático até confirmação de um novo projeto. Não há recuperação automática. O limite RIS é por importação e não limita o acúmulo de registros. Não se garante proteção universal contra fórmulas em todos os leitores de planilhas.
+A confirmação de e-mail foi dispensada para avaliação acadêmica: não há comprovação de titularidade, recuperação automática nem proteção contra criação de múltiplas contas. Use participantes conhecidos e dados não sensíveis. Confira a configuração de proteção contra senhas vazadas no Supabase. Cotas de chamadas não são teto financeiro. A CSP não restringe explicitamente scripts; dados pendentes no navegador não são criptografados nem backup. A cota de armazenamento e o tamanho total de um projeto não são garantidos pelo limite por importação. Não se garante proteção universal contra fórmulas em todos os leitores de planilhas.
 
-Auditoria npm sem alertas não prova ausência de vulnerabilidades. Revise dependências periodicamente, rode testes e valide configurações da hospedagem. Não use `npm audit fix --force` sem avaliação de compatibilidade.
+Defina retenção, descarte e canal administrativo para solicitações dos participantes antes da coleta. A exclusão administrativa da conta remove projetos e perfil associados, mas não elimina cópias locais ou exportadas. Registros de cota perdem associação ao usuário; dados no provedor de IA estão sujeitos às suas condições de tratamento. Não solicite dados pessoais ou sigilosos nas perguntas.
+
+Auditoria npm sem alertas não prova ausência de vulnerabilidades. Verifique dependências, RLS, configurações de hospedagem e testes de integração antes de liberar a aplicação. Consulte [cotas de IA](docs/AI-QUOTAS.md), [persistência](docs/CLOUD-PERSISTENCE.md) e [validação](docs/RELEASE-VALIDATION.md).

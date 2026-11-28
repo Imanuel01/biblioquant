@@ -2,7 +2,7 @@
 
 Use Node.js 22 como referência e `npm ci` para instalar o lockfile. Em desenvolvimento, `npm run dev`; em produção, `npm run build` e `npm run start`. A hospedagem deve suportar rotas de servidor Next.js; exportação exclusivamente estática não atende `/api/suggest`.
 
-Configure variáveis de ambiente no painel da hospedagem, sem prefixo NEXT_PUBLIC para credenciais. Sem chave, o assistente de IA não funciona; o restante do fluxo é manual. Use HTTPS. Configure orçamento e alertas no provedor, e limite acesso à aplicação/API se utilizar chave própria. Não trate rate limiting em memória como teto financeiro.
+Configure as quatro variáveis necessárias no painel da Vercel: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` e `OPENAI_API_KEY` (as duas últimas nunca com prefixo NEXT_PUBLIC). Configure `OPENAI_MODEL` se necessário; use um modelo disponível na sua conta. Verifique as duas migrações existentes no projeto de destino, sem reaplicar as já registradas. Em Supabase Auth, ajuste Site URL e URLs permitidas à URL HTTPS do deployment; mantenha a configuração de confirmação de e-mail decidida para a avaliação. Sem chave, o assistente de IA não funciona; o restante do fluxo é manual. Use HTTPS. Configure orçamento e alertas no provedor, e limite acesso à aplicação/API se utilizar chave própria. O controle persistente de cotas não é teto financeiro. Confira que previews com segredos e acesso ao banco de produção não estão expostos a pessoas não autorizadas.
 
 ## Fluxo de versões
 

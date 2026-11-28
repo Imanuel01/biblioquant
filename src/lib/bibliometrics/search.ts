@@ -47,7 +47,7 @@ function fitToConnectorLimit(groups: string[][], limit: number) {
 }
 
 export function buildConceptSearch(concepts: Concept[], source: SourceId) {
-  let groups = concepts.map(conceptTerms);
+  let groups = concepts.map(conceptTerms).filter((terms) => terms.length > 0);
   let omitted: string[] = [];
   const limit = CONNECTOR_LIMITS[source];
   if (limit !== undefined) {

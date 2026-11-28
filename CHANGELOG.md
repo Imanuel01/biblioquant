@@ -1,5 +1,27 @@
 # Histórico de versões
 
+## v1.3.0 — Candidata à versão acadêmica
+- Contagem de autores e palavras-chave por publicação; aviso de registros RIS sem título; rejeição de anos inválidos nos indicadores e grupos vazios nas consultas.
+- Seis regressões unitárias adicionais; documentação, segurança e roteiro de validação atualizados.
+
+## v1.2.5
+- API de IA autenticada, cotas persistentes e indicador na sidebar.
+
+## v1.2.4
+- Persistência Supabase, controle de revisão, recuperação de rascunhos e migração local.
+
+## v1.2.3
+- Biblioteca de múltiplos projetos por conta.
+
+## v1.2.2
+- Autenticação simplificada para avaliação acadêmica, sem confirmação ou recuperação por e-mail.
+
+## v1.2.1
+- Interface de login e cadastro.
+
+## v1.2.0
+- Infraestrutura Supabase Auth, RLS e tabelas de projetos/perfis.
+
 ## v1.1.0 — Versão consolidada do TCC
 - Sincronização da versão do pacote e do lockfile.
 - Suspensão do salvamento automático após falha de restauração, com confirmação explícita para reiniciar.

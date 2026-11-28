@@ -58,7 +58,7 @@ function doiFrom(block: Map<string, string[]>) {
     .trim();
 }
 
-export function recordsFromRis(text: string, fileName: string): BibliographicRecord[] {
+export function parseRis(text: string, fileName: string): { records: BibliographicRecord[]; skipped: number } {
   const blocks = parseRisBlocks(text);
   if (blocks.length === 0) {
     throw new Error(
@@ -76,13 +76,13 @@ export function recordsFromRis(text: string, fileName: string): BibliographicRec
   const all = (block: Map<string, string[]>, tags: readonly string[]) =>
     tags.flatMap((tag) => block.get(tag) ?? []);
 
-  return blocks.flatMap((block) => {
+  const records = blocks.flatMap((block) => {
     const title = first(block, RIS_FIELDS.title);
     if (!title) return [];
     return [
       {
         title,
-        authors: all(block, RIS_FIELDS.authors).filter(Boolean),
+        authors: [...new Set(all(block, RIS_FIELDS.authors).filter(Boolean))],
         year: first(block, RIS_FIELDS.year).match(/\b(?:19|20)\d{2}\b/)?.[0] ?? "",
         journal: first(block, RIS_FIELDS.journal),
         keywords: all(block, RIS_FIELDS.keywords)
@@ -92,4 +92,9 @@ export function recordsFromRis(text: string, fileName: string): BibliographicRec
       },
     ];
   });
+  return { records, skipped: blocks.length - records.length };
+}
+
+export function recordsFromRis(text: string, fileName: string): BibliographicRecord[] {
+  return parseRis(text, fileName).records;
 }

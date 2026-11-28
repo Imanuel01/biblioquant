@@ -105,3 +105,36 @@
   font-size: 0.8125rem;
 }
 
+
+/* Exportação acadêmica: destaque restrito à matriz de consultas. */
+.academic-export-actions {
+  padding: 12px 0 4px;
+}
+.academic-export-actions .btn {
+  min-height: 42px;
+  padding: 0 16px;
+  font-weight: 600;
+  gap: 8px;
+}
+.academic-export-actions .academic-export-excel {
+  color: #17633b;
+  background: #edf8f1;
+  border-color: #8ab99e;
+}
+.academic-export-actions .academic-export-excel:hover:not(:disabled) {
+  background: #dcefe3;
+  border-color: #17633b;
+}
+.academic-export-actions .academic-export-word {
+  color: #fff;
+  background: #2458a6;
+  border-color: #2458a6;
+}
+.academic-export-actions .academic-export-word:hover:not(:disabled) {
+  background: #194585;
+  border-color: #194585;
+}
+.academic-export-actions .btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
