@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_COMBINATION_CONCEPTS,
+  activeConcepts,
   blankProject,
   buildConceptSearch,
-  buildSearch,
   combinationsTable,
   conceptCombinations,
-  countConnectors,
   hitCountKey,
   matrixCombinations,
-  createSearch,
   dedupe,
   recordsFromRis,
   toCsv,
@@ -18,6 +16,13 @@ import {
   type Project,
 } from "./bibliometrics";
 import { combinationsWorkbook } from "./combinations-xlsx";
+
+// Conta operadores booleanos fora de expressões entre aspas.
+function countConnectors(query: string) {
+  return (
+    query.replace(/"[^"]*"/g, '""').match(/\b(AND|OR|NOT)\b/g) ?? []
+  ).length;
+}
 
 const record = (overrides: Partial<BibliographicRecord>): BibliographicRecord => ({
   title: "Título",
@@ -29,7 +34,7 @@ const record = (overrides: Partial<BibliographicRecord>): BibliographicRecord =>
   ...overrides,
 });
 
-describe("createSearch", () => {
+describe("buildConceptSearch", () => {
   const project: Project = {
     ...blankProject,
     concepts: [
@@ -39,18 +44,18 @@ describe("createSearch", () => {
   };
 
   it("une termos por OR, conceitos por AND e põe aspas em expressões", () => {
-    expect(createSearch(project, "scienceDirect")).toBe(
+    expect(buildConceptSearch(activeConcepts(project), "scienceDirect").query).toBe(
       '("generative AI" OR LLM) AND ("higher education" OR university)',
     );
   });
 
   it("aplica o prefixo de campo de cada base", () => {
-    expect(createSearch(project, "wos")).toMatch(/^TS=\(/);
-    expect(createSearch(project, "scopus")).toMatch(/^TITLE-ABS-KEY\(/);
+    expect(buildConceptSearch(activeConcepts(project), "wos").query).toMatch(/^TS=\(/);
+    expect(buildConceptSearch(activeConcepts(project), "scopus").query).toMatch(/^TITLE-ABS-KEY\(/);
   });
 
   it("devolve vazio quando não há termos", () => {
-    expect(createSearch(blankProject, "wos")).toBe("");
+    expect(buildConceptSearch(activeConcepts(blankProject), "wos").query).toBe("");
   });
 
 });
@@ -68,7 +73,7 @@ describe("limite de conectores da ScienceDirect", () => {
   };
 
   it("mantém a consulta dentro de 8 conectores e informa o que ficou de fora", () => {
-    const { query, omitted, limit } = buildSearch(failing, "scienceDirect");
+    const { query, omitted, limit } = buildConceptSearch(activeConcepts(failing), "scienceDirect");
     expect(limit).toBe(8);
     expect(countConnectors(query)).toBeLessThanOrEqual(8);
     expect(countConnectors(query)).toBe(8);
@@ -77,7 +82,7 @@ describe("limite de conectores da ScienceDirect", () => {
   });
 
   it("reparte o orçamento entre os conceitos e preserva a ordem dos termos", () => {
-    const { query } = buildSearch(failing, "scienceDirect");
+    const { query } = buildConceptSearch(activeConcepts(failing), "scienceDirect");
     expect(query).toBe(
       '("generative artificial intelligence" OR "generative AI" OR GenAI) AND ("web based tool" OR "web application" OR "web platform") AND (bibliometrics OR "bibliometric analysis" OR "quantitative bibliometrics")',
     );
@@ -85,10 +90,10 @@ describe("limite de conectores da ScienceDirect", () => {
 
   it("não altera consultas que já cabem no limite nem as de outras bases", () => {
     const small: Project = { ...blankProject, concepts: [concept("a", ["x", "y"]), concept("b", ["z"])] };
-    expect(buildSearch(small, "scienceDirect").omitted).toEqual([]);
-    expect(buildSearch(small, "scienceDirect").query).toBe("(x OR y) AND (z)");
-    expect(countConnectors(createSearch(failing, "wos"))).toBe(17);
-    expect(createSearch(failing, "scopus")).toMatch(/publication metrics/);
+    expect(buildConceptSearch(activeConcepts(small), "scienceDirect").omitted).toEqual([]);
+    expect(buildConceptSearch(activeConcepts(small), "scienceDirect").query).toBe("(x OR y) AND (z)");
+    expect(countConnectors(buildConceptSearch(activeConcepts(failing), "wos").query)).toBe(17);
+    expect(buildConceptSearch(activeConcepts(failing), "scopus").query).toMatch(/publication metrics/);
   });
 
   it("não conta AND/OR dentro de frases entre aspas", () => {
@@ -129,7 +134,7 @@ describe("teste de combinações", () => {
 
   it("a última combinação gera a mesma consulta final dos cartões", () => {
     const last = conceptCombinations(project).at(-1)!;
-    expect(buildConceptSearch(last.concepts, "scopus").query).toBe(createSearch(project, "scopus"));
+    expect(buildConceptSearch(last.concepts, "scopus").query).toBe(buildConceptSearch(activeConcepts(project), "scopus").query);
   });
 
   it("não gera combinações acima do limite de conceitos", () => {
@@ -144,7 +149,7 @@ describe("teste de combinações", () => {
     expect(conceptCombinations(many)).toEqual([]);
     const [only] = matrixCombinations(many);
     expect(matrixCombinations(many)).toHaveLength(1);
-    expect(buildConceptSearch(only.concepts, "wos").query).toBe(createSearch(many, "wos"));
+    expect(buildConceptSearch(only.concepts, "wos").query).toBe(buildConceptSearch(activeConcepts(many), "wos").query);
   });
 
   const annotated = (): Project => {
