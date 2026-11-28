@@ -1,6 +1,6 @@
 # BiblioQuant
 
-Versão do pacote: **1.1.0** (consolidação acadêmica).
+Versão acadêmica: consulte `package.json` e a tag correspondente.
 
 Aplicação web acadêmica para apoiar a construção de estratégias de busca e a análise bibliométrica quantitativa. O pesquisador mantém o controle das decisões; a ferramenta não consulta automaticamente as bases nem seleciona artigos por relevância.
 
@@ -23,9 +23,9 @@ npm run dev
 
 Abra http://localhost:3000. Para testar a importação, use `examples/exemplo.ris`.
 
-### IA opcional
+### Autenticação e IA
 
-Copie `.env.example` para `.env.local` e configure `OPENAI_API_KEY` no servidor. `OPENAI_MODEL` e `OPENAI_BASE_URL` são opcionais. O modelo padrão configurado no código é `gpt-6-luna`; confirme que o modelo escolhido está disponível para sua conta. Sem chave, as etapas manuais continuam disponíveis. Nunca publique credenciais. Veja [integração de IA](docs/AI.md).
+Copie `.env.example` para `.env.local` e configure `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` para autenticação e projetos. Configure `SUPABASE_SECRET_KEY` e `OPENAI_API_KEY` exclusivamente no servidor para usar a IA e seu controle de cotas. Veja [Supabase](docs/SUPABASE.md) e [cotas](docs/AI-QUOTAS.md). `OPENAI_MODEL` e `OPENAI_BASE_URL` são opcionais. O modelo padrão configurado no código é `gpt-6-luna`; confirme que o modelo escolhido está disponível para sua conta. Sem chave, as etapas manuais continuam disponíveis. Nunca publique credenciais. Veja [integração de IA](docs/AI.md).
 
 ### Verificações
 
@@ -51,7 +51,8 @@ O último comando serve o build de produção. O projeto utiliza Next.js, React,
 - [Segurança](SECURITY.md)
 - [Contribuição](CONTRIBUTING.md)
 - [Histórico](CHANGELOG.md)
+- [Validação acadêmica e release](docs/RELEASE-VALIDATION.md)
 
 ## Dados e limitações
 
-O projeto é armazenado no localStorage do navegador, sem sincronização entre dispositivos. Registros RIS são processados localmente; a pergunta e os dados do conceito necessários à sugestão são enviados ao provedor de IA quando solicitados. Contagens das bases são inseridas manualmente. Resultados dependem dos filtros e da data de consulta escolhidos pelo pesquisador. A ferramenta não substitui avaliação metodológica ou acesso às bases.
+Projetos são armazenados no Supabase, isolados por conta com RLS, e acessíveis após login em outros dispositivos. Rascunhos pendentes podem permanecer no sessionStorage; não há sincronização em tempo real. Registros RIS são processados no navegador; os metadados extraídos e nomes de arquivos são armazenados no banco, mas não os arquivos originais; a pergunta e os dados do conceito necessários à sugestão são enviados ao provedor de IA quando solicitados. Contagens das bases são inseridas manualmente. Resultados dependem dos filtros e da data de consulta escolhidos pelo pesquisador. A ferramenta não substitui avaliação metodológica ou acesso às bases.

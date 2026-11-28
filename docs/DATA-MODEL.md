@@ -13,8 +13,10 @@ Tipos definidos em `src/lib/bibliometrics/types.ts` e `src/lib/ai.ts`.
 
 Sources: `wos`, `scopus`, `scienceDirect`. Contagens são indexadas por `source|query`; zero é uma contagem válida, enquanto ausência é representada por null na tabela de exportação.
 
-## Armazenamento
+## Armazenamento atual
 
-Chave atual: `biblioquant-guided-project-v1`. Valor JSON: `{ project, step, furthest }`, com etapas 0–4. A leitura prefere a chave atual e usa `biblioquant-projects-v1` como alternativa. No formato legado com items, restaura o item ativo ou o primeiro. A gravação bem-sucedida remove a chave antiga. Apenas um projeto é mantido; outros itens legados não são preservados pela migração.
+`public.projects` contém id, user_id, título, pergunta, payload JSONB, etapa atual, etapa alcançada, revisão e timestamps. `public.profiles` contém informações do perfil. `public.ai_request_usage` armazena identificador, usuário e instante de cada tentativa reservada. A tabela de projetos é a fonte principal; RLS restringe acesso ao proprietário.
 
-`parseSaved` combina os dados com os valores iniciais, valida via Zod e limita os índices de navegação. Em falhas, retorna estado inicial e mensagem. Após falha de restauração, o salvamento automático fica suspenso até o usuário confirmar explicitamente a criação de um novo projeto. Não existe recuperação automática; edições feitas enquanto o salvamento está suspenso não são persistidas. Faça backup das chaves via ferramentas do navegador antes de migrar ou iniciar novo projeto. LocalStorage não é criptografado, está sujeito a quota e pode ser apagado pelo navegador; não há sincronização ou backup remoto. O snapshot de servidor indefinido e a remontagem do componente após hidratação evitam divergência inicial de HTML.
+Os snapshots pendentes e o projeto ativo usam sessionStorage por conta. Projetos locais da v1.2.3 podem ser copiados explicitamente, sem sobrescrever IDs existentes. Dados anônimos de versões mais antigas não são importados automaticamente. Consulte [persistência em nuvem](CLOUD-PERSISTENCE.md) e [cotas](AI-QUOTAS.md).
+
+`parseSaved` valida a estrutura de projetos com Zod. Não há backup automático do navegador, merge de edições concorrentes, ou armazenamento de arquivos RIS originais.

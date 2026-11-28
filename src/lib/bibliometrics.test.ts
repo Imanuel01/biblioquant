@@ -9,6 +9,8 @@ import {
   hitCountKey,
   matrixCombinations,
   dedupe,
+  countBy,
+  parseRis,
   recordsFromRis,
   toCsv,
   yearSeries,
@@ -317,4 +319,28 @@ describe("toCsv", () => {
 it("protege CSV contra fórmulas precedidas de espaços ou quebra de linha", () => {
   expect(toCsv([record({ title: "  =1+1" })])).toContain("\"'  =1+1\"");
   expect(toCsv([record({ title: "\n=1+1" })])).toContain("\"'\n=1+1\"");
+});
+
+
+describe("regressões acadêmicas da v1.3.0", () => {
+  it("conta cada palavra-chave uma vez por publicação", () => {
+    expect(countBy([record({ keywords: ["IA", " IA ", "", "IA"] }), record({ keywords: ["IA"] })], r => r.keywords)).toEqual([["IA", 2]]);
+  });
+  it("não duplica autor repetido no mesmo registro", () => {
+    expect(countBy([record({ authors: ["Silva", "Silva"] })], r => r.authors)).toEqual([["Silva", 1]]);
+  });
+  it("ignora anos inválidos restaurados de dados antigos", () => {
+    expect(yearSeries([record({year: "2024"}), record({year: "2024.5"}), record({year: "9999"})])).toEqual([["2024", 1]]);
+  });
+  it("informa quantos blocos RIS não tinham título", () => {
+    const result = parseRis("TY  - JOUR\nTI  - Artigo\nER  -\nTY  - JOUR\nAU  - Silva\nER  -", "teste.ris");
+    expect(result.records).toHaveLength(1);
+    expect(result.skipped).toBe(1);
+  });
+  it("remove repetição exata de autores em tags alternativas", () => {
+    expect(parseRis("TY  - JOUR\nTI  - A\nAU  - Silva\nA1  - Silva\nER  -", "a.ris").records[0].authors).toEqual(["Silva"]);
+  });
+  it("não gera grupos vazios em consultas", () => {
+    expect(buildConceptSearch([{id:"1", label:"A", terms:"x"}, {id:"2", label:"B", terms:"; \n"}], "wos").query).toBe("TS=((x))");
+  });
 });

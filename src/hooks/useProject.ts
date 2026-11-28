@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { AiRun, SuggestedConcept } from "@/lib/ai";
-import { blankProject, recordsFromRis, type BibliographicRecord, type Project, type SourceId } from "@/lib/bibliometrics";
+import { blankProject, parseRis, type BibliographicRecord, type Project, type SourceId } from "@/lib/bibliometrics";
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
 
@@ -109,6 +109,7 @@ export function useProject(initial: Project, setError: (message: string) => void
     setNotice("");
     const incoming: BibliographicRecord[] = [];
     const names: string[] = [];
+    let skipped = 0;
     try {
       if (files.length > 20 || files.reduce((sum, file) => sum + file.size, 0) > 10 * 1024 * 1024) {
         throw new Error("Importe até 20 arquivos e 10 MB (MiB) por vez.");
@@ -119,7 +120,9 @@ export function useProject(initial: Project, setError: (message: string) => void
             `${file.name}: formato não aceito. Importe arquivos .ris, exportados das bases com a opção “RIS”.`,
           );
         }
-        for (const record of recordsFromRis(await file.text(), file.name)) incoming.push(record);
+        const parsed = parseRis(await file.text(), file.name);
+        for (const record of parsed.records) incoming.push(record);
+        skipped += parsed.skipped;
         names.push(file.name);
       }
       if (incoming.length === 0) throw new Error("Os arquivos não contêm registros com título.");
@@ -129,7 +132,7 @@ export function useProject(initial: Project, setError: (message: string) => void
         importedFiles: [...new Set([...existing.importedFiles, ...names])],
       }));
       setNotice(
-        `${incoming.length} ${plural(incoming.length, "registro importado", "registros importados")}.`,
+        `${incoming.length} ${plural(incoming.length, "registro importado", "registros importados")}.${skipped ? ` ${skipped} ${plural(skipped, "registro ignorado por falta de título", "registros ignorados por falta de título")}.` : ""}`,
       );
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Falha inesperada ao ler os arquivos.");

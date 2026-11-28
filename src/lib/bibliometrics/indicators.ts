@@ -7,9 +7,7 @@ export function countBy(
 ) {
   const counts = new Map<string, number>();
   records.forEach((record) =>
-    getValues(record)
-      .map((value) => value.trim())
-      .filter(Boolean)
+    new Set(getValues(record).map((value) => value.trim()).filter(Boolean))
       .forEach((value) => counts.set(value, (counts.get(value) ?? 0) + 1)),
   );
   return [...counts.entries()]
@@ -22,7 +20,7 @@ export function yearSeries(records: BibliographicRecord[]): [string, number][] {
   const counts = new Map<number, number>();
   records.forEach((record) => {
     const year = Number(record.year);
-    if (year) counts.set(year, (counts.get(year) ?? 0) + 1);
+    if (/^(?:19|20)\d{2}$/.test(record.year)) counts.set(year, (counts.get(year) ?? 0) + 1);
   });
   if (counts.size === 0) return [];
   const years = [...counts.keys()];
