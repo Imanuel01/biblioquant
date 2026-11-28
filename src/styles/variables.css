@@ -1,0 +1,31 @@
+/* BiblioQuant — visual tipo produto (Linear/Notion): tipografia forte, poucas caixas. */
+
+:root {
+  --bg: #fafafa;
+  --surface: #fff;
+  --border: #eaeaea;
+  --border-strong: #d4d4d4;
+  --text: #171717;
+  --text-muted: #666;
+  --text-subtle: #8a8a8a;
+
+  --accent: #5e6ad2;
+  --accent-hover: #4f5ac4;
+  --accent-soft: #f0f1fb;
+
+  --success: #0f7b47;
+  --success-soft: #edfaf3;
+  --warning: #9a6700;
+  --warning-soft: #fff8e8;
+  --danger: #c62828;
+  --danger-soft: #fef2f2;
+
+  --radius: 8px;
+  --ring: 0 0 0 2px rgb(94 106 210 / 22%);
+  --sidebar: 220px;
+  --content: 720px;
+
+  --sans: var(--font-geist-sans), "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Consolas, monospace;
+}
+

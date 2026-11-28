@@ -1,0 +1,46 @@
+/* ───────── Sections (flat) ───────── */
+
+.section {
+  display: grid;
+  gap: 14px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-head-text {
+  min-width: 0;
+}
+
+.section h2,
+.ai-toolbar h2 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.section-desc {
+  margin-top: 2px;
+  color: var(--text-subtle);
+  font-size: 0.8125rem;
+}
+
+.section-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.section-body {
+  display: grid;
+  gap: 14px;
+}
+
+.section-body > * {
+  min-width: 0;
+}
+
