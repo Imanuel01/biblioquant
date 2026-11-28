@@ -110,13 +110,16 @@ export function useProject(initial: Project, setError: (message: string) => void
     const incoming: BibliographicRecord[] = [];
     const names: string[] = [];
     try {
+      if (files.length > 20 || files.reduce((sum, file) => sum + file.size, 0) > 10 * 1024 * 1024) {
+        throw new Error("Importe até 20 arquivos e 10 MB (MiB) por vez.");
+      }
       for (const file of files) {
         if (!/\.ris$/i.test(file.name)) {
           throw new Error(
             `${file.name}: formato não aceito. Importe arquivos .ris, exportados das bases com a opção “RIS”.`,
           );
         }
-        incoming.push(...recordsFromRis(await file.text(), file.name));
+        for (const record of recordsFromRis(await file.text(), file.name)) incoming.push(record);
         names.push(file.name);
       }
       if (incoming.length === 0) throw new Error("Os arquivos não contêm registros com título.");

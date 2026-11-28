@@ -313,3 +313,8 @@ describe("toCsv", () => {
     expect(csv).toContain("\"'=HYPERLINK(1)\"");
   });
 });
+
+it("protege CSV contra fórmulas precedidas de espaços ou quebra de linha", () => {
+  expect(toCsv([record({ title: "  =1+1" })])).toContain("\"'  =1+1\"");
+  expect(toCsv([record({ title: "\n=1+1" })])).toContain("\"'\n=1+1\"");
+});
