@@ -28,9 +28,13 @@ const FAILURES: Record<FailureCode, { status: number; message: string }> = {
     message: "Não foi possível processar o pedido. Confira o texto enviado e tente novamente.",
   },
   too_large: { status: 413, message: "O pedido é grande demais. Reduza o texto e tente de novo." },
+  unauthenticated: { status: 401, message: "Entre na sua conta para utilizar a IA." },
+  daily_quota: { status: 429, message: "Você atingiu o limite diário de sugestões. Tente novamente após a meia-noite UTC (21h no horário de Brasília)." },
+  global_quota: { status: 429, message: "O limite diário da plataforma foi atingido. Tente novamente no próximo dia UTC." },
+  quota_unavailable: { status: 503, message: "Não foi possível verificar a cota de IA. Tente novamente em instantes." },
   rate_limited: {
     status: 429,
-    message: "Muitas solicitações em pouco tempo. Aguarde alguns minutos e tente de novo.",
+    message: "Limite de 5 solicitações em 60 segundos atingido. Confira o contador de uso de IA na barra lateral.",
   },
   upstream_auth: {
     status: 502,

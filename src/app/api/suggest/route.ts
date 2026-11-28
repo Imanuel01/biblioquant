@@ -1,10 +1,9 @@
 import { suggestRequestSchema } from "@/lib/ai";
 import { failure, runSuggestion } from "@/lib/openai.server";
 
-import { createRateLimiter, isSameOrigin, readLimitedBody } from "@/lib/request-security";
+import { authorizeAiRequest } from "@/lib/ai-quota.server";
+import { isSameOrigin, readLimitedBody } from "@/lib/request-security";
 
-// Limite por instância; não substitui um contador compartilhado em produção.
-const allowRequest = createRateLimiter();
 const MAX_BODY_CHARS = 8_000;
 
 function reply(result: Awaited<ReturnType<typeof runSuggestion>>) {
@@ -20,8 +19,6 @@ export async function POST(request: Request) {
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return reply(failure("invalid_request"));
   }
-  const client = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 128) || "local";
-  if (!allowRequest(client)) return reply(failure("rate_limited"));
 
   let raw: string | null;
   try {
@@ -39,6 +36,9 @@ export async function POST(request: Request) {
   }
   const parsed = suggestRequestSchema.safeParse(json);
   if (!parsed.success) return reply(failure("invalid_request"));
+
+  const denied = await authorizeAiRequest();
+  if (denied) return reply(failure(denied));
 
   return reply(await runSuggestion(parsed.data));
 }
