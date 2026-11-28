@@ -1,0 +1,107 @@
+/* ───────── Feedback ───────── */
+
+.callout {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  border-radius: var(--radius);
+}
+
+.callout-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+
+.callout-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.callout-danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.callout-success {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.callout-warning {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.callout-info {
+  color: var(--text-muted);
+  background: var(--bg);
+}
+
+.help summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-subtle);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.help summary::-webkit-details-marker {
+  display: none;
+}
+
+.help summary:hover {
+  color: var(--text);
+}
+
+.help summary svg {
+  width: 14px;
+  height: 14px;
+  transform: rotate(-90deg);
+  transition: transform 0.12s;
+}
+
+.help[open] > summary svg {
+  transform: rotate(0deg);
+}
+
+.help-body {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.help-body ul,
+.help-body ol {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+}
+
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.note {
+  color: var(--text-subtle);
+  font-size: 0.75rem;
+}
+
+.no-data {
+  color: var(--text-subtle);
+  font-size: 0.8125rem;
+}
+

@@ -1,0 +1,146 @@
+/* ───────── Tables / queries ───────── */
+
+.query {
+  display: block;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.source-label {
+  color: var(--text-subtle);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.data-table {
+  width: 100%;
+  font-size: 0.8125rem;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table thead th {
+  color: var(--text-subtle);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  background: var(--bg);
+}
+
+.data-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.combos tbody th {
+  min-width: 200px;
+  font-weight: 400;
+}
+
+.combos tr.is-final > * {
+  background: #fbfbff;
+}
+
+.combos tr:has(+ .combo-details) > * {
+  border-bottom-color: transparent;
+}
+
+.combo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.combo-code {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.combo-names {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-subtle);
+  font-size: 0.75rem;
+}
+
+.combo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 0;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.combo-toggle svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.12s;
+}
+
+.combo-toggle.is-open svg {
+  transform: rotate(180deg);
+}
+
+.count-input {
+  width: 72px;
+  min-height: 30px;
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.combo-details > td {
+  padding: 4px 12px 14px;
+  background: var(--bg);
+}
+
+.combo-queries {
+  display: grid;
+  gap: 10px;
+}
+
+.combo-query {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.combo-query-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 14px;
+}
+

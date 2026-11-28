@@ -1,0 +1,93 @@
+/* ───────── AI row ───────── */
+
+.ai-row {
+  display: grid;
+  gap: 12px;
+}
+
+.ai-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ai-toolbar-text {
+  min-width: 0;
+}
+
+.ai-toolbar h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-toolbar h2 svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+
+/* Painel de sugestões: área distinta dos conceitos escolhidos */
+.ai-suggestions {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--accent-soft);
+  border: 1px solid #dfe2f8;
+  border-radius: var(--radius);
+}
+
+.ai-results-head {
+  display: grid;
+  gap: 4px;
+}
+
+.ai-results-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.ai-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.ai-item-main {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ai-item h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ai-note {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
