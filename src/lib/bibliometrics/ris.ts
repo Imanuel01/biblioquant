@@ -19,7 +19,7 @@ function parseRisBlocks(text: string): Map<string, string[]>[] {
   let current: Map<string, string[]> | null = null;
   let lastTag = "";
 
-  for (const rawLine of text.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+  for (const rawLine of text.replace(/^\uFEFF/, "").split(/\r\n|\r|\n/)) {
     const line = rawLine.replace(/\s+$/, "");
     const match = RIS_LINE.exec(line);
     if (!match) {

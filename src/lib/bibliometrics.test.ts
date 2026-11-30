@@ -312,6 +312,21 @@ describe("recordsFromRis", () => {
     const records = [...recordsFromRis(wos, "a.ris"), ...recordsFromRis(scopus, "b.ris")];
     expect(dedupe(records)).toHaveLength(1);
   });
+
+  it("aceita quebras de linha só com CR, como no RIS exportado pela Web of Science", () => {
+    // A Web of Science separa alguns campos com CR isolado (ex.: "WE  - ...\rAN  - ...").
+    const wos = [
+      "TY  - JOUR",
+      "TI  - A",
+      "DO  - 10.1/X",
+      "WE  - Emerging Sources Citation Index (ESCI)\rAN  - WOS:000000000000001",
+      "ER  -",
+    ].join("\n");
+    const scopus = "TY  - JOUR\nTI  - A\nDO  - 10.1/x\nER  -\n";
+    const [first] = recordsFromRis(wos, "savedrecs.ris");
+    expect(first.doi).toBe("10.1/X");
+    expect(dedupe([first, ...recordsFromRis(scopus, "scopus.ris")])).toHaveLength(1);
+  });
 });
 
 describe("toCsv", () => {
