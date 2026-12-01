@@ -55,10 +55,13 @@ export function buildConceptSearch(concepts: Concept[], source: SourceId) {
     groups = fitted.kept;
     omitted = fitted.omitted;
   }
-  const blocks = groups.map(
-    (terms) =>
-      `(${terms.map((term) => (term.includes(" ") ? `"${term.replaceAll('"', "")}"` : term)).join(" OR ")})`,
-  );
+  // O PubMed não tem um código de campo para a consulta inteira: cada termo recebe [tiab]
+  // (título e resumo), que é o equivalente mais próximo de TS= e TITLE-ABS-KEY.
+  const format = (term: string) => {
+    const quoted = term.includes(" ") ? `"${term.replaceAll('"', "")}"` : term;
+    return source === "pubmed" ? `${quoted}[tiab]` : quoted;
+  };
+  const blocks = groups.map((terms) => `(${terms.map(format).join(" OR ")})`);
   const expression = blocks.join(" AND ");
   let query = expression;
   if (expression) {

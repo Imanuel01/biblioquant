@@ -17,7 +17,7 @@ export type Restored = { project: Project; step: number; furthest: number; error
 const strings = z.array(z.string());
 const projectSchema = z.object({
   title: z.string(), question: z.string(),
-  sources: z.array(z.enum(["wos", "scopus", "scienceDirect"])),
+  sources: z.array(z.enum(["wos", "scopus", "scienceDirect", "pubmed"])),
   concepts: z.array(z.object({ id: z.string(), label: z.string(), terms: z.string(), included: z.boolean().optional() })),
   searchesConfirmed: z.boolean(),
   records: z.array(z.object({ title: z.string(), authors: strings, year: z.string(), journal: z.string(), keywords: strings, doi: z.string() })),

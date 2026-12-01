@@ -48,6 +48,18 @@ export const sources: {
     exportHint:
       "Selecione os artigos da página, clique em “Export” e escolha “Export citation to RIS”. A base exporta poucos registros por vez: mostre 100 por página, exporte página a página e importe todos os arquivos.",
   },
+  {
+    id: "pubmed",
+    label: "PubMed",
+    description: "Busca avançada (título e resumo)",
+    pasteSteps: [
+      "No PubMed, clique em “Advanced” (Busca avançada), abaixo da caixa de busca.",
+      "Cole a consulta inteira na caixa “Query box”. Cada termo já vem com [tiab], que limita a busca a título e resumo.",
+      "Clique em “Search” e anote ao lado o número de resultados.",
+    ],
+    exportHint:
+      "O PubMed não exporta em RIS. Clique em “Send to” → “Citation manager”, escolha “All results” e clique em “Create file”: o arquivo .nbib baixado é aceito na importação. A base gera no máximo 10.000 registros por arquivo.",
+  },
 ];
 
 export const blankProject: Project = {

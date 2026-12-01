@@ -6,10 +6,10 @@ Aplicação web acadêmica para apoiar a construção de estratégias de busca e
 
 ## Fluxo de trabalho
 
-1. **Projeto:** informe nome, pergunta e bases (Web of Science, Scopus e ScienceDirect).
+1. **Projeto:** informe nome, pergunta e bases (Web of Science, Scopus, ScienceDirect e, opcionalmente, PubMed).
 2. **Busca:** organize conceitos e termos em inglês; use sugestões opcionais de IA.
 3. **Bases:** copie as consultas, execute-as nas plataformas externas, anote as contagens e exporte a matriz em Excel ou Word acadêmico.
-4. **Importação:** importe os resultados em RIS; confira registros e duplicatas.
+4. **Importação:** importe os resultados em RIS (ou .nbib, no caso do PubMed); confira registros e duplicatas.
 5. **Resultados:** examine indicadores descritivos e exporte os registros únicos em CSV.
 
 ## Instalação
