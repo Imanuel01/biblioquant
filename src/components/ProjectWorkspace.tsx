@@ -154,7 +154,7 @@ function Guide({ library, email, replace, schedule, flush, status, onMigrate, on
   const [showProjects, setShowProjects] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const router = useRouter();
-  const { project, updateProject, updateConcept, toggleSource, addConcept, removeConcept, setHitCount, logAiRun, addSuggestedConcepts, appendTerm, importFiles } = useProject(initial.project, setError, setNotice);
+  const { project, updateProject, updateConcept, toggleSource, addConcept, removeConcept, setHitCount, logAiRun, addSuggestedConcepts, appendTerm, importFiles, clearImported } = useProject(initial.project, setError, setNotice);
   const { uniqueRecords, duplicateCount, yearCounts, authorCounts, journalCounts, keywordCounts, authorTotal, yearsWithRecords, selectedSources } = useBibliometricResults(project);
   const { step, furthest, current, headingRef, scrollerRef, goTo, nextStep, previousStep, selectStep } = useWizard(initial, project, uniqueRecords.length, setError, setNotice);
   const snapshot = () => updateEntry(library, { id: initial.id, project, step, furthest });
@@ -257,6 +257,7 @@ function Guide({ library, email, replace, schedule, flush, status, onMigrate, on
                   project={project}
                   selectedSources={selectedSources}
                   importFiles={importFiles}
+                  clearImported={clearImported}
                   uniqueRecords={uniqueRecords}
                   duplicateCount={duplicateCount}
                 />

@@ -11,6 +11,7 @@ type ImportStepProps = {
   project: Project;
   selectedSources: typeof sources;
   importFiles: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
+  clearImported: () => void;
   uniqueRecords: BibliographicRecord[];
   duplicateCount: number;
 };
@@ -19,12 +20,13 @@ export function ImportStep({
   project,
   selectedSources,
   importFiles,
+  clearImported,
   uniqueRecords,
   duplicateCount,
 }: ImportStepProps) {
   return (
     <div className="stack">
-      <Help summary="Como exportar em RIS">
+      <Help summary="Como exportar os resultados">
         <ul>
           {selectedSources.map((source) => (
             <li key={source.id}>
@@ -37,12 +39,12 @@ export function ImportStep({
       <label className="dropzone">
         <input
           type="file"
-          accept=".ris,application/x-research-info-systems"
+          accept=".ris,.nbib,.txt,application/x-research-info-systems"
           multiple
           onChange={importFiles}
         />
         <UploadIcon />
-        <strong>Arquivos .ris</strong>
+        <strong>Arquivos .ris ou .nbib</strong>
         <span>Clique ou arraste. Vários arquivos ok.</span>
       </label>
 
@@ -58,7 +60,15 @@ export function ImportStep({
       </Help>
 
       {project.importedFiles.length > 0 && (
-        <Section id="import-summary-heading" title="Importação">
+        <Section
+          id="import-summary-heading"
+          title="Importação"
+          actions={
+            <button className="btn btn-secondary btn-sm" type="button" onClick={clearImported}>
+              Limpar importação
+            </button>
+          }
+        >
           <div className="stats">
             <Stat
               value={project.records.length}

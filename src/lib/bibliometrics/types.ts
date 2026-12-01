@@ -1,6 +1,6 @@
 import type { AiRun } from "../ai";
 
-export type SourceId = "wos" | "scopus" | "scienceDirect";
+export type SourceId = "wos" | "scopus" | "scienceDirect" | "pubmed";
 export type Concept = { id: string; label: string; terms: string; included?: boolean };
 export type BibliographicRecord = {
   title: string;

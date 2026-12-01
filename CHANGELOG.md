@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v1.4.0 — PubMed como base opcional
+- PubMed disponível na seleção de bases, com consulta em [tiab] (título e resumo) e passo a passo de busca e exportação.
+- Importação de arquivos .nbib (formato MEDLINE, “Send to” → “Citation manager”), com o mesmo tratamento de duplicatas e indicadores dos arquivos RIS.
+- Tabela de combinações em Word ajusta a largura das colunas quando há quatro bases.
+- Quatro casos unitários novos (consulta, leitura do .nbib, detecção de formato com remoção de duplicata entre bases e erro de formato).
+
 ## v1.3.1 — Revisão documental (proposta)
 - Alinhamento da documentação à implementação acadêmica e gabarito de validação RIS.
 - Sem alterações funcionais ou novas dependências.

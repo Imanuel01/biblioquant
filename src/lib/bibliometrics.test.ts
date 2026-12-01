@@ -10,6 +10,8 @@ import {
   matrixCombinations,
   dedupe,
   countBy,
+  parseBibliographicFile,
+  parseMedline,
   parseRis,
   recordsFromRis,
   toCsv,
@@ -362,5 +364,81 @@ describe("regressões acadêmicas da v1.3.0", () => {
   });
   it("não gera grupos vazios em consultas", () => {
     expect(buildConceptSearch([{id:"1", label:"A", terms:"x"}, {id:"2", label:"B", terms:"; \n"}], "wos").query).toBe("TS=((x))");
+  });
+});
+
+describe("PubMed", () => {
+  const nbib = [
+    "PMID- 39000001",
+    "OWN - NLM",
+    "TI  - Generative artificial intelligence for literature search strategies: a",
+    "      scoping review.",
+    "DP  - 2025 Mar",
+    "LID - 10.1000/exemplo.2025.001 [doi]",
+    "AB  - Resumo.",
+    "FAU - Silva, Ana",
+    "AU  - Silva A",
+    "FAU - Souza, Bruno",
+    "AU  - Souza B",
+    "TA  - J Exemplo",
+    "JT  - Journal of Exemplo",
+    "OT  - bibliometrics",
+    "OT  - large language models",
+    "",
+    "PMID- 39000002",
+    "TI  - [Busca bibliográfica com IA].",
+    "DP  - 2024",
+    "AID - S0000-0000(24)00001-1 [pii]",
+    "AID - 10.1000/EXEMPLO.2024.002 [doi]",
+    "AU  - Lima C",
+    "TA  - Rev Exemplo",
+    "MH  - *Artificial Intelligence",
+    "MH  - Bibliometrics/methods",
+    "",
+    "PMID- 39000003",
+    "DP  - 2023",
+    "AU  - Sem Titulo",
+    "",
+  ].join("\r\n");
+
+  it("monta a consulta com [tiab] em cada termo", () => {
+    const concepts = [
+      { id: "1", label: "IA", terms: "generative AI; ChatGPT" },
+      { id: "2", label: "Bibliometria", terms: "bibliometric" },
+    ];
+    expect(buildConceptSearch(concepts, "pubmed").query).toBe(
+      '("generative AI"[tiab] OR ChatGPT[tiab]) AND (bibliometric[tiab])',
+    );
+  });
+
+  it("lê o .nbib: título em várias linhas, DOI em LID ou AID, autores, ano, periódico e palavras-chave", () => {
+    const { records, skipped } = parseMedline(nbib, "pubmed.nbib");
+    expect(skipped).toBe(1);
+    expect(records).toHaveLength(2);
+    expect(records[0]).toEqual({
+      title: "Generative artificial intelligence for literature search strategies: a scoping review.",
+      authors: ["Silva A", "Souza B"],
+      year: "2025",
+      journal: "Journal of Exemplo",
+      keywords: ["bibliometrics", "large language models"],
+      doi: "10.1000/exemplo.2025.001",
+    });
+    expect(records[1].title).toBe("Busca bibliográfica com IA");
+    expect(records[1].doi).toBe("10.1000/EXEMPLO.2024.002");
+    expect(records[1].keywords).toEqual(["Artificial Intelligence", "Bibliometrics"]);
+    expect(records[1].journal).toBe("Rev Exemplo");
+  });
+
+  it("escolhe o leitor pelo conteúdo e remove duplicata entre PubMed e RIS pelo DOI", () => {
+    const fromNbib = parseBibliographicFile(nbib, "pubmed.txt").records;
+    const fromRis = parseBibliographicFile(
+      "TY  - JOUR\nTI  - Outro título\nDO  - 10.1000/exemplo.2025.001\nER  -",
+      "scopus.ris",
+    ).records;
+    expect(dedupe([...fromRis, ...fromNbib])).toHaveLength(2);
+  });
+
+  it("recusa arquivo sem registros do PubMed", () => {
+    expect(() => parseMedline("qualquer coisa", "x.nbib")).toThrow(/formato do PubMed/);
   });
 });

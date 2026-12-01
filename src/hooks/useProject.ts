@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { AiRun, SuggestedConcept } from "@/lib/ai";
-import { blankProject, parseRis, type BibliographicRecord, type Project, type SourceId } from "@/lib/bibliometrics";
+import { blankProject, IMPORT_EXTENSIONS, parseBibliographicFile, type BibliographicRecord, type Project, type SourceId } from "@/lib/bibliometrics";
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
 
@@ -115,12 +115,12 @@ export function useProject(initial: Project, setError: (message: string) => void
         throw new Error("Importe até 20 arquivos e 10 MB (MiB) por vez.");
       }
       for (const file of files) {
-        if (!/\.ris$/i.test(file.name)) {
+        if (!IMPORT_EXTENSIONS.test(file.name)) {
           throw new Error(
-            `${file.name}: formato não aceito. Importe arquivos .ris, exportados das bases com a opção “RIS”.`,
+            `${file.name}: formato não aceito. Importe arquivos .ris (opção “RIS” das bases) ou .nbib (PubMed, “Citation manager”).`,
           );
         }
-        const parsed = parseRis(await file.text(), file.name);
+        const parsed = parseBibliographicFile(await file.text(), file.name);
         for (const record of parsed.records) incoming.push(record);
         skipped += parsed.skipped;
         names.push(file.name);
@@ -141,6 +141,13 @@ export function useProject(initial: Project, setError: (message: string) => void
     }
   }
 
+  function clearImported() {
+    if (!window.confirm("Limpar os registros importados deste projeto?")) return;
+    setError("");
+    setProject((existing) => ({ ...existing, records: [], importedFiles: [] }));
+    setNotice("Registros importados removidos.");
+  }
+
   function resetProject() {
     setProject({
       ...blankProject,
@@ -148,5 +155,5 @@ export function useProject(initial: Project, setError: (message: string) => void
     });
   }
 
-  return { project, resetProject, updateProject, updateConcept, toggleSource, addConcept, removeConcept, setHitCount, logAiRun, addSuggestedConcepts, appendTerm, importFiles };
+  return { project, resetProject, updateProject, updateConcept, toggleSource, addConcept, removeConcept, setHitCount, logAiRun, addSuggestedConcepts, appendTerm, importFiles, clearImported };
 }

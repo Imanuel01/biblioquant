@@ -11,7 +11,7 @@ Tipos definidos em `src/lib/bibliometrics/types.ts` e `src/lib/ai.ts`.
 | Combination | key, code, concepts |
 | CombinationTable | sources, rows (code, names, isFinal, counts, queries) |
 
-Sources: `wos`, `scopus`, `scienceDirect`. Contagens são indexadas por `source|query`; zero é uma contagem válida, enquanto ausência é representada por null na tabela de exportação.
+Sources: `wos`, `scopus`, `scienceDirect`, `pubmed`. Contagens são indexadas por `source|query`; zero é uma contagem válida, enquanto ausência é representada por null na tabela de exportação.
 
 ## Armazenamento atual
 
